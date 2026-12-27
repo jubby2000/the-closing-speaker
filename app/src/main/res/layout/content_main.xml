@@ -18,6 +18,8 @@
             android:title="@string/app_name"
             android:id="@+id/toolbar"
             android:minHeight="?attr/actionBarSize"
+            app:titleTextAppearance="?attr/textAppearanceHeadlineSmall"
+            app:subtitleTextAppearance="?attr/textAppearanceBodySmall"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize" />
 
@@ -27,14 +29,12 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         xmlns:app="http://schemas.android.com/apk/res-auto"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
         android:orientation="vertical">
 
         <FrameLayout
-            android:paddingTop="?attr/actionBarSize"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_above="@+id/bottomBar"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior"
             android:id="@+id/fragment_container" />
 
         <ProgressBar
@@ -47,13 +47,23 @@
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottomBar"
-            android:saveEnabled="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentBottom="true"
-            android:background="?attr/colorSurface"
-            app:labelVisibilityMode="labeled"
-            app:menu="@menu/bottom_nav" />
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/nav_pill_background"
+            android:clipToOutline="true"
+            android:elevation="6dp"
+            android:saveEnabled="false"
+            app:itemActiveIndicatorStyle="@style/App.NavActiveIndicator"
+            app:itemIconGravity="start"
+            app:itemIconTint="@color/nav_item_tint"
+            app:itemTextColor="@color/nav_item_tint"
+            app:labelVisibilityMode="selected"
+            app:menu="@menu/bottom_nav"
+            app:paddingBottomSystemWindowInsets="false" />
 
     </RelativeLayout>
 

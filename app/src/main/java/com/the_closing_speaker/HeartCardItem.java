@@ -93,6 +93,11 @@ public class HeartCardItem extends BindableItem<ItemHeartCardBinding> {
     public void bind(@NonNull final ItemHeartCardBinding binding, final int position) {
         //binding.getRoot().setBackgroundColor(colorRes);
         bindHeart(binding);
+        CardColors.tintQuoteCard(binding.cardView, (int) getId(), binding.favoriteSection,
+                binding.text, binding.quoteView, binding.referenceView);
+        if (CardColors.isDark(binding.cardView)) {
+            binding.favoriteCounter.setTextColor(CardColors.onContainer(binding.cardView, (int) getId()));
+        }
         if (authorStringResId != null) {
             binding.text.setText(authorStringResId);
         }
