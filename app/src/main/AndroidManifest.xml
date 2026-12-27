@@ -126,6 +126,15 @@
                 android:value="com.the_closing_speaker.DetailActivity" />
         </activity>
         <activity
+            android:name=".RankingsActivity"
+            android:label="@string/rankings_title"
+            android:parentActivityName=".MainActivity"
+            android:theme="@style/AppTheme">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.the_closing_speaker.MainActivity" />
+        </activity>
+        <activity
             android:name=".AboutActivity"
             android:label="@string/title_activity_about"
             android:parentActivityName=".MainActivity"

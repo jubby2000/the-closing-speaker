@@ -70,7 +70,7 @@ Other cuts use the same join: by source (`Reference`), by year (`Date`), and a u
 1. Create a new Firebase project. Choose Firestore in **Native mode** (not Datastore mode).
 2. Upgrade to Blaze. Set a budget alert.
 3. Turn on Authentication: Anonymous and Google.
-4. Add the Android app `com.the_closing_speaker` and download `google-services.json` into `app/`.
+4. Add the Android app `com.itsjacob.the_closing_speaker` and download `google-services.json` into `app/`. The file is git-ignored, so each developer downloads their own.
 5. From `firebase/`: `firebase deploy --only firestore,functions`.
 6. Turn on App Check with Play Integrity.
 

@@ -52,9 +52,6 @@ public class MainActivityFragment extends Fragment {
 
     private OnFragmentInteractionListener mListener;
     private ArrayList<Topic> topics;
-    private FirebaseDatabase mDatabase;
-    private DatabaseReference mQuoteRef;
-    private DatabaseReference mRootRef;
     private int backgroundColor;
 
     Bundle extras;
@@ -128,37 +125,27 @@ public class MainActivityFragment extends Fragment {
     }
 
     private void getData() {
-        mDatabase = FirebaseDatabase.getInstance();
-//        mDatabase.setPersistenceEnabled(true);
-        mRootRef = mDatabase.getReference();
-        mQuoteRef = mRootRef.child("quotes");
-        Query topicQuery = mQuoteRef.orderByChild("Topic");
-
-        topicQuery.addListenerForSingleValueEvent(new ValueEventListener() {
+        final Context app = getContext().getApplicationContext();
+        new Thread(new Runnable() {
             @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                TreeSet<String> topicSet = new TreeSet<>();
-                TreeSet<String> authorSet = new TreeSet<>();
-                for (DataSnapshot data : dataSnapshot.getChildren()) {
-
-                    topicSet.add(String.valueOf(data.child("Topic").getValue()));
-
-                    if(!data.hasChild("Author Group Name")) {
-                        authorSet.add(String.valueOf(data.child("Author Last Name").getValue()
-                                + ", " + String.valueOf(data.child("Author First Name").getValue())));
-                    } else {
-                        authorSet.add(String.valueOf(data.child("Author Group Name").getValue()));
-                    }
-
+            public void run() {
+                QuoteStore store = new QuoteStore(app);
+                final TreeSet<String> topicSet = store.topics();
+                final TreeSet<String> authorSet = store.authorKeys();
+                android.app.Activity activity = getActivity();
+                if (activity == null) {
+                    return;
                 }
-                setData(topicSet, authorSet);
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isAdded()) {
+                            setData(topicSet, authorSet);
+                        }
+                    }
+                });
             }
-
-            @Override
-            public void onCancelled(DatabaseError databaseError) {
-
-            }
-        });
+        }).start();
     }
 
     private void setData(TreeSet<String> topicSet, TreeSet<String> authorSet) {

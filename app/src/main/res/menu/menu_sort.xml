@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menu_sort"
+        android:title="@string/sort_title"
+        app:showAsAction="never">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item
+                    android:id="@+id/sort_default"
+                    android:checked="true"
+                    android:title="@string/sort_default" />
+                <item
+                    android:id="@+id/sort_most_liked"
+                    android:title="@string/sort_most_liked" />
+                <item
+                    android:id="@+id/sort_trending"
+                    android:title="@string/sort_trending" />
+            </group>
+        </menu>
+    </item>
+</menu>

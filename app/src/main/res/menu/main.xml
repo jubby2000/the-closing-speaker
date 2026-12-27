@@ -19,6 +19,16 @@
         android:title="@string/share_title"
         app:showAsAction="ifRoom|collapseActionView"/>
     <item
+        android:id="@+id/menu_rankings"
+        android:orderInCategory="90"
+        android:title="@string/rankings_title"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_sign_in"
+        android:orderInCategory="95"
+        android:title="@string/sign_in_google_title"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/menu_sign_out"
         android:icon="@drawable/ic_exit_to_app_white_24dp"
         android:title="@string/sign_out_title"

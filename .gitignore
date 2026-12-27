@@ -43,3 +43,5 @@ Thumbs.db
 .idea/tasks.xml
 .idea/datasources.xml
 .idea/dataSources.ids
+# Firebase client config. Download your own from the Firebase console.
+app/google-services.json

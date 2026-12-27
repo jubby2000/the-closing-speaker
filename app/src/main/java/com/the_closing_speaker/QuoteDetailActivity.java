@@ -157,6 +157,12 @@ public class QuoteDetailActivity extends AppCompatActivity {
                     setResult(Activity.RESULT_OK, returnIntent);
                 }
 
+                try {
+                    LikesRepository.get().setLike(context, Long.parseLong(key), isFavorite);
+                } catch (NumberFormatException e) {
+                    Log.v(LOG_TAG, "No quote id to like: " + key);
+                }
+
                 UpdateDataTask updateTask =
                         new UpdateDataTask(getApplicationContext());
                 updateTask.execute(ExternalDbContract.QuoteEntry.TABLE_NAME, values, "_id="

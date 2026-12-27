@@ -81,10 +81,12 @@ public class MainActivity extends AppCompatActivity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (!calledAlready) {
-            FirebaseDatabase.getInstance().setPersistenceEnabled(true);
-            calledAlready = true;
-        }
+        // Copy the signed-in user's likes into the local database for the Favorites tab.
+        LikesRepository.get().syncLikes(this, new LikesRepository.Callback<java.util.Set<Long>>() {
+            @Override
+            public void onResult(java.util.Set<Long> result) {
+            }
+        });
 
         PACKAGE_NAME = getApplicationContext().getPackageName();
         mAuthorFragment = new MainActivityFragment();
@@ -284,7 +286,29 @@ public class MainActivity extends AppCompatActivity
                             new ComponentName(getApplicationContext(), SearchActivity.class)));
         }
 
+        MenuItem rankings = menu.findItem(R.id.menu_rankings);
+        rankings.setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                startActivity(new Intent(MainActivity.this, RankingsActivity.class));
+                return true;
+            }
+        });
+
+        // An anonymous account has nothing to sign out of. Offer Google sign-in instead.
+        boolean anonymous = AccountLink.isAnonymous();
+        MenuItem signIn = menu.findItem(R.id.menu_sign_in);
+        signIn.setVisible(anonymous);
+        signIn.setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                AccountLink.start(MainActivity.this);
+                return true;
+            }
+        });
+
         MenuItem signOut = menu.findItem(R.id.menu_sign_out);
+        signOut.setVisible(!anonymous);
         signOut.setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
             @Override
             public boolean onMenuItemClick(MenuItem item) {
@@ -346,6 +370,21 @@ public class MainActivity extends AppCompatActivity
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         Log.v(LOG_TAG, "onActivityResult: requestCode=" + requestCode + ", resultCode=" + resultCode + ", resultok=" + RESULT_OK);
+
+        if (requestCode == AccountLink.REQUEST_CODE) {
+            AccountLink.handleResult(this, data, new Runnable() {
+                @Override
+                public void run() {
+                    invalidateOptionsMenu();
+                    LikesRepository.get().syncLikes(MainActivity.this,
+                            new LikesRepository.Callback<java.util.Set<Long>>() {
+                                @Override
+                                public void onResult(java.util.Set<Long> result) {
+                                }
+                            });
+                }
+            });
+        }
 
         if (requestCode == REQUEST_INVITE) {
             if (resultCode == RESULT_OK) {
