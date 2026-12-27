@@ -5,15 +5,12 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.widget.Toolbar;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import android.transition.Fade;
 import android.util.Log;
 import android.widget.TextView;
 
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.MobileAds;
 
 public class DetailActivity extends AppCompatActivity implements DetailActivityFragment.OnFragmentInteractionListener{
 
@@ -31,8 +28,6 @@ public class DetailActivity extends AppCompatActivity implements DetailActivityF
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        MobileAds.initialize(getApplicationContext(), this.getString(R.string.banner_ad_unit_id_live));
-
         if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.LOLLIPOP) {
 //            Slide slide = new Slide(Gravity.END);
 //            slide.setInterpolator(AnimationUtils.loadInterpolator(this,
@@ -49,21 +44,6 @@ public class DetailActivity extends AppCompatActivity implements DetailActivityF
         }
 
         setContentView(R.layout.activity_detail);
-
-        // Load an ad into the AdMob banner view.
-        AdView adView = (AdView) findViewById(R.id.adView);
-
-//        AdRequest adRequest = new AdRequest.Builder()
-//                .setRequestAgent("android_studio:ad_template")
-//                //TODO Remove this later
-//                .addTestDevice(getString(R.string.device_id))
-//                .build();
-//        if (adView != null) {
-//            adView.loadAd(adRequest);
-//        }
-
-        AdRequest adRequest = new AdRequest.Builder().setRequestAgent("android_studio:ad_template").build();
-        adView.loadAd(adRequest);
 
         // Toasts the test ad message on the screen. Remove this after defining your own ad unit ID.
 //        Toast.makeText(this, TOAST_TEXT, Toast.LENGTH_LONG).show();
