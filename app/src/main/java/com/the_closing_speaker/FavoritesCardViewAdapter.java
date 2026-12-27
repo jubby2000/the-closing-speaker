@@ -4,9 +4,9 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
-import android.support.design.widget.Snackbar;
-import android.support.v4.content.ContextCompat;
-import android.support.v7.widget.RecyclerView;
+import com.google.android.material.snackbar.Snackbar;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.RecyclerView;
 import android.text.SpannableStringBuilder;
 import android.text.style.StyleSpan;
 import android.text.style.UnderlineSpan;
@@ -90,13 +90,8 @@ public class FavoritesCardViewAdapter extends RecyclerView.Adapter<CardViewHolde
             holder.mAuthorView.setText(authorConcat);
         }
 
-        // To remove special characters in the quoted text that were inserted to format the text at this stage.
-        CharSequence text = quotes.get(position).quote.replace(mQuotationMark, "\"");
-        sourceConcat = sourceConcat.replace(mQuotationMark, "\"");
-
-        text = setSpanBetweenTokens(text, mBold);
-        text = setSpanBetweenTokens(text, mItalics);
-        text = setSpanBetweenTokens(text, mUnderline);
+        // The quote column holds HTML (bold, italics, underline, line breaks).
+        CharSequence text = QuoteText.fromHtml(quotes.get(position).quote);
 
         long id = quotes.get(holder.getAdapterPosition()).id;
         boolean isFavorite = quotes.get(holder.getAdapterPosition()).favorite;

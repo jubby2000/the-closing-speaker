@@ -11,19 +11,19 @@ import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.annotation.IdRes;
-import android.support.annotation.NonNull;
-import android.support.design.widget.CoordinatorLayout;
-import android.support.design.widget.Snackbar;
-import android.support.v4.app.ActivityOptionsCompat;
-import android.support.v4.app.FragmentManager;
-import android.support.v4.app.FragmentTransaction;
-import android.support.v4.util.Pair;
-import android.support.v4.view.MenuItemCompat;
-import android.support.v7.app.AlertDialog;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.widget.SearchView;
-import android.support.v7.widget.Toolbar;
+import androidx.annotation.IdRes;
+import androidx.annotation.NonNull;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import com.google.android.material.snackbar.Snackbar;
+import androidx.core.app.ActivityOptionsCompat;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.core.util.Pair;
+import androidx.core.view.MenuItemCompat;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SearchView;
+import androidx.appcompat.widget.Toolbar;
 import android.transition.Slide;
 import android.transition.TransitionManager;
 import android.util.Log;
@@ -37,19 +37,11 @@ import android.view.animation.AnimationUtils;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import com.facebook.FacebookSdk;
-import com.facebook.appevents.AppEventsLogger;
-import com.firebase.ui.auth.AuthUI;
-import com.firebase.ui.auth.IdpResponse;
-import com.google.android.gms.appinvite.AppInviteInvitation;
-import com.google.android.gms.common.ConnectionResult;
-import com.google.android.gms.common.GoogleApiAvailability;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
-import com.google.firebase.database.FirebaseDatabase;
-import com.roughike.bottombar.BottomBar;
-import com.roughike.bottombar.OnTabReselectListener;
-import com.roughike.bottombar.OnTabSelectListener;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.navigation.NavigationBarView;
 import com.xwray.groupie.ExpandableGroup;
 import com.xwray.groupie.Group;
 
@@ -62,9 +54,8 @@ public class MainActivity extends AppCompatActivity
     public static final String INSET_TYPE_KEY = "inset_type";
     public static final String INSET = "inset";
     final String LOG_TAG = MainActivity.class.getSimpleName();
-    private BottomBar mBottomBar;
+    private BottomNavigationView mBottomBar;
     public static String PACKAGE_NAME;
-    int REQUEST_INVITE = 0;
     public static Boolean mIsFavorite;
     public static int mFavoritePosition;
     static boolean calledAlready = false;
@@ -81,10 +72,12 @@ public class MainActivity extends AppCompatActivity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (!calledAlready) {
-            FirebaseDatabase.getInstance().setPersistenceEnabled(true);
-            calledAlready = true;
-        }
+        // Copy the signed-in user's likes into the local database for the Favorites tab.
+        LikesRepository.get().syncLikes(this, new LikesRepository.Callback<java.util.Set<Long>>() {
+            @Override
+            public void onResult(java.util.Set<Long> result) {
+            }
+        });
 
         PACKAGE_NAME = getApplicationContext().getPackageName();
         mAuthorFragment = new MainActivityFragment();
@@ -117,7 +110,7 @@ public class MainActivity extends AppCompatActivity
         setContentView(R.layout.content_main);
 //        mProgressBar = (ProgressBar) findViewById(R.id.progressBarMain);
 //        mProgressBar.setVisibility(View.VISIBLE);
-        mBottomBar = (BottomBar) findViewById(R.id.bottomBar);
+        mBottomBar = (BottomNavigationView) findViewById(R.id.bottomBar);
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -141,11 +134,10 @@ public class MainActivity extends AppCompatActivity
 //                findViewById(R.id.fragment_container), savedInstanceState);
 //        mBottomBar.noTopOffset();
 //        mBottomBar.noNavBarGoodness();
-        mBottomBar.setDefaultTabPosition(1);
-
-        mBottomBar.setOnTabSelectListener(new OnTabSelectListener() {
+        mBottomBar.setOnItemSelectedListener(new NavigationBarView.OnItemSelectedListener() {
             @Override
-            public void onTabSelected(@IdRes int tabId) {
+            public boolean onNavigationItemSelected(@NonNull MenuItem menuItem) {
+                int tabId = menuItem.getItemId();
                 if (tabId == R.id.tab_authors) {
 
 //                    mProgressBar.setVisibility(View.VISIBLE);
@@ -197,12 +189,14 @@ public class MainActivity extends AppCompatActivity
                     ft.commit();
                     // The user selected item number three.
                 }
+                return true;
             }
         });
 
-        mBottomBar.setOnTabReselectListener(new OnTabReselectListener() {
+        mBottomBar.setOnItemReselectedListener(new NavigationBarView.OnItemReselectedListener() {
             @Override
-            public void onTabReSelected(@IdRes int tabId) {
+            public void onNavigationItemReselected(@NonNull MenuItem menuItem) {
+                int tabId = menuItem.getItemId();
                 if (tabId == R.id.tab_favorites) {
                     mFavoriteFragment.scrollToTop();
                 }
@@ -218,16 +212,10 @@ public class MainActivity extends AppCompatActivity
                 }
             }
         });
+        mBottomBar.setSelectedItemId(R.id.tab_topics);
 
 
 
-    }
-
-    public static Intent createIntent(Context context, IdpResponse idpResponse) {
-//        Intent in = IdpResponse.getIntent(idpResponse);
-        Intent in = idpResponse == null ? new Intent() : idpResponse.toIntent();
-        in.setClass(context, MainActivity.class);
-        return in;
     }
 
     public void click(View view, Intent intent) {
@@ -284,7 +272,29 @@ public class MainActivity extends AppCompatActivity
                             new ComponentName(getApplicationContext(), SearchActivity.class)));
         }
 
+        MenuItem rankings = menu.findItem(R.id.menu_rankings);
+        rankings.setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                startActivity(new Intent(MainActivity.this, RankingsActivity.class));
+                return true;
+            }
+        });
+
+        // An anonymous account has nothing to sign out of. Offer Google sign-in instead.
+        boolean anonymous = AccountLink.isAnonymous();
+        MenuItem signIn = menu.findItem(R.id.menu_sign_in);
+        signIn.setVisible(anonymous);
+        signIn.setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                AccountLink.start(MainActivity.this);
+                return true;
+            }
+        });
+
         MenuItem signOut = menu.findItem(R.id.menu_sign_out);
+        signOut.setVisible(!anonymous);
         signOut.setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
             @Override
             public boolean onMenuItemClick(MenuItem item) {
@@ -301,45 +311,19 @@ public class MainActivity extends AppCompatActivity
 
     public void onSignOutClick(View v) {
         if (v.getId() == R.id.menu_sign_out) {
-            AuthUI.getInstance()
-                    .signOut(this)
-                    .addOnCompleteListener(new OnCompleteListener<Void>() {
-                        public void onComplete(@NonNull Task<Void> task) {
-                            // user is now signed out
-                            startActivity(new Intent(MainActivity.this, FirebaseLoginActivity.class));
-                            finish();
-                        }
-                    });
+            FirebaseAuth.getInstance().signOut();
+            startActivity(new Intent(MainActivity.this, FirebaseLoginActivity.class));
+            finish();
         }
     }
 
     private void onInviteClicked() {
-        Intent intent = new AppInviteInvitation.IntentBuilder(getString(R.string.invitation_title))
-//                .setEmailSubject(getString(R.string.invitation_email_subject))
-                .setMessage(getString(R.string.invitation_message))
-//                .setDeepLink(Uri.parse(getString(R.string.invitation_deep_link)))
-//                .setCustomImage(Uri.parse(getString(R.string.invitation_custom_image)))
-                .setCallToActionText(getString(R.string.invitation_cta))
-
-                .build();
-
-        int status = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(this);
-
-        if (status == ConnectionResult.SUCCESS) {
-            startActivityForResult(intent, REQUEST_INVITE);
-        } else {
-            AlertDialog alertDialog = new AlertDialog.Builder(MainActivity.this).create();
-            alertDialog.setTitle("Google Play Services Error");
-            alertDialog.setMessage("Oops, it looks like you need to install or update Google Play Services to be able to share this app.");
-            alertDialog.setButton(AlertDialog.BUTTON_NEUTRAL, "OK",
-                    new DialogInterface.OnClickListener() {
-                        public void onClick(DialogInterface dialog, int which) {
-                            dialog.dismiss();
-                        }
-                    });
-            alertDialog.show();
-        }
-
+        // Firebase Invites is retired, so share the app with the normal Android share sheet.
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.setType("text/plain");
+        intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.invitation_title));
+        intent.putExtra(Intent.EXTRA_TEXT, getString(R.string.invitation_message));
+        startActivity(Intent.createChooser(intent, getString(R.string.invitation_title)));
     }
 
     @Override
@@ -347,22 +331,19 @@ public class MainActivity extends AppCompatActivity
         super.onActivityResult(requestCode, resultCode, data);
         Log.v(LOG_TAG, "onActivityResult: requestCode=" + requestCode + ", resultCode=" + resultCode + ", resultok=" + RESULT_OK);
 
-        if (requestCode == REQUEST_INVITE) {
-            if (resultCode == RESULT_OK) {
-                // Check how many invitations were sent and log a message
-                // The ids array contains the unique invitation ids for each invitation sent
-                // (one for each contact select by the user). You can use these for analytics
-                // as the ID will be consistent on the sending and receiving devices.
-                String[] ids = AppInviteInvitation.getInvitationIds(resultCode, data);
-                for (String id : ids) {
-                    Log.v(LOG_TAG, "onActivityResult: sent invitation " + id);
+        if (requestCode == AccountLink.REQUEST_CODE) {
+            AccountLink.handleResult(this, data, new Runnable() {
+                @Override
+                public void run() {
+                    invalidateOptionsMenu();
+                    LikesRepository.get().syncLikes(MainActivity.this,
+                            new LikesRepository.Callback<java.util.Set<Long>>() {
+                                @Override
+                                public void onResult(java.util.Set<Long> result) {
+                                }
+                            });
                 }
-//                Log.v(LOG_TAG, "Hey, you just sent " + ids.length + " invites! Thank you!");
-            } else {
-                // Sending failed or it was canceled, show failure message to the user
-//                showMessage(getString(R.string.send_failed));
-                Log.v(LOG_TAG, "Sending failed.");
-            }
+            });
         }
 
         if (requestCode == 1) {
@@ -413,13 +394,6 @@ public class MainActivity extends AppCompatActivity
         }
 
         return super.onOptionsItemSelected(item);
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-
-        mBottomBar.onSaveInstanceState();
     }
 
     @Override

@@ -5,8 +5,8 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.graphics.drawable.Animatable;
-import android.support.annotation.ColorInt;
-import android.support.annotation.NonNull;
+import androidx.annotation.ColorInt;
+import androidx.annotation.NonNull;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewAnimationUtils;
@@ -97,13 +97,13 @@ public class HeartCardItem extends BindableItem<ItemHeartCardBinding> {
             binding.text.setText(authorStringResId);
         }
         if (quoteStringResId != null) {
-            binding.quoteView.setText(quoteStringResId);
+            binding.quoteView.setText(QuoteText.fromHtml(quoteStringResId));
         }
         if (referenceStringResId != null) {
             binding.referenceView.setText(referenceStringResId);
         }
         if (favoriteCount != null) {
-//            binding.favoriteCounter.setCharacterList(TickerUtils.getDefaultNumberList());
+//            binding.favoriteCounter.setCharacterLists(TickerUtils.provideNumberList());
             binding.favoriteCounter.setText(favoriteCount);
 //            if (favoriteCount.equals("null") || favoriteCount.equals("0")) {
 //                binding.favoriteCounter.setVisibility(View.VISIBLE);
@@ -142,7 +142,7 @@ public class HeartCardItem extends BindableItem<ItemHeartCardBinding> {
 //        } else {
             binding.favorite.setImageResource(R.drawable.favorite_state_list);
 //        }
-        binding.favoriteCounter.setCharacterList(TickerUtils.getDefaultNumberList());
+        binding.favoriteCounter.setCharacterLists(TickerUtils.provideNumberList());
 //        binding.favoriteCounter.setText(favoriteCount);
 
         binding.favorite.setChecked(isFavorite);

@@ -12,6 +12,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -39,67 +40,57 @@ public class ExternalDbOpenHelper extends SQLiteOpenHelper {
         this.context = context;
         //Write a full path to the databases of your application
         String packageName = context.getPackageName();
-        DB_PATH = String.format("//data//data//%s//databases//", packageName);
+        DB_PATH = context.getDatabasePath(ExternalDbContract.DB_NAME).getParent() + "/";
         DB_NAME = ExternalDbContract.DB_NAME;
         //openDataBase();
     }
 
-    //This piece of code will create a database if it’s not yet created
+    private static final Object COPY_LOCK = new Object();
+    private static final String PREFS = "quotes_db";
+    private static final String PREF_VERSION = "version";
+
+    // Copies the database from the app's assets the first time, and again when
+    // ExternalDbContract.DB_VERSION goes up. Safe to call from several threads.
     public void createDataBase() {
-        boolean dbExist = checkDataBase();
-        if (!dbExist) {
-            this.getReadableDatabase();
+        synchronized (COPY_LOCK) {
+            File dbFile = new File(DB_PATH + DB_NAME);
+            int copiedVersion = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .getInt(PREF_VERSION, 0);
+            if (dbFile.exists() && dbFile.length() > 0 && copiedVersion == ExternalDbContract.DB_VERSION) {
+                return;
+            }
             try {
                 copyDataBase();
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                        .putInt(PREF_VERSION, ExternalDbContract.DB_VERSION).apply();
             } catch (IOException e) {
-                Log.e(this.getClass().toString(), "Copying error");
+                Log.e(this.getClass().toString(), "Copying error", e);
                 throw new Error("Error copying database!");
             }
-        } else {
-            Log.i(this.getClass().toString(), "Database already exists");
         }
-    }
-
-    //Performing a database existence check
-    private boolean checkDataBase() {
-        SQLiteDatabase checkDb = null;
-        try {
-            String path = DB_PATH + DB_NAME;
-            checkDb = SQLiteDatabase.openDatabase(path, null,
-                    SQLiteDatabase.OPEN_READONLY);
-        } catch (SQLException e) {
-            Log.e(this.getClass().toString(), "Error while checking db");
-        }
-        //Android doesn’t like resource leaks, everything should
-        // be closed
-        if (checkDb != null) {
-            checkDb.close();
-        }
-        return checkDb != null;
     }
 
     //Method for copying the database
     private void copyDataBase() throws IOException {
-        //Open a stream for reading from our ready-made database
-        //The stream source is located in the assets
+        File dir = new File(DB_PATH);
+        if (!dir.exists() && !dir.mkdirs()) {
+            throw new IOException("Cannot create " + DB_PATH);
+        }
+        File tmp = new File(DB_PATH + DB_NAME + ".tmp");
+        File out = new File(DB_PATH + DB_NAME);
         InputStream externalDbStream = context.getAssets().open(DB_NAME);
-
-        //Path to the created empty database on your Android device
-        String outFileName = DB_PATH + DB_NAME;
-
-        //Now create a stream for writing the database byte by byte
-        OutputStream localDbStream = new FileOutputStream(outFileName);
-
-        //Copying the database
-        byte[] buffer = new byte[1024];
+        OutputStream localDbStream = new FileOutputStream(tmp);
+        byte[] buffer = new byte[8192];
         int bytesRead;
         while ((bytesRead = externalDbStream.read(buffer)) > 0) {
             localDbStream.write(buffer, 0, bytesRead);
         }
-        //Don’t forget to close the streams
         localDbStream.flush();
         localDbStream.close();
         externalDbStream.close();
+        if (!tmp.renameTo(out)) {
+            throw new IOException("Cannot move database into place");
+        }
     }
 
     public SQLiteDatabase openDataBase() throws SQLException {

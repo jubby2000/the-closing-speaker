@@ -4,8 +4,8 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
-import android.support.v4.content.ContextCompat;
-import android.support.v7.widget.RecyclerView;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.RecyclerView;
 import android.view.View;
 
 /**
@@ -56,7 +56,7 @@ public class SimpleDividerItemDecoration extends RecyclerView.ItemDecoration {
 
     public boolean isDecorated(View view, RecyclerView parent) {
         RecyclerView.ViewHolder holder = parent.getChildViewHolder(view);
-        return holder instanceof AToZListHolder;
+        return false;
     }
 
 //    @Override

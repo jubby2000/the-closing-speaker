@@ -126,11 +126,7 @@ public class QuoteWidgetRemoteViewsFactory implements RemoteViewsService.RemoteV
             author = group;
         }
 
-        quote = quote.replace(mQuotationMark, "\"");
-        CharSequence widgetText = quote;
-        widgetText = DetailCardViewAdapter.setSpanBetweenTokens(widgetText, mBold);
-        widgetText = DetailCardViewAdapter.setSpanBetweenTokens(widgetText, mItalics);
-        widgetText = DetailCardViewAdapter.setSpanBetweenTokens(widgetText, mUnderline);
+        CharSequence widgetText = QuoteText.fromHtml(quote);
 //                context.getString(R.string.appwidget_text);
 
         for (int i = 0; i < 1; i++) {

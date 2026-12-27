@@ -1,0 +1,54 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Optional profile. Only a display name and a timestamp are allowed.
+    function validProfile() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['displayName', 'updatedAt'])
+        && (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 60))
+        && (!('updatedAt' in d) || d.updatedAt == request.time);
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validProfile();
+
+      // One doc per liked quote. The doc id is the quote's _id from quotes_clean.db.
+      match /likes/{quoteId} {
+        allow read: if isOwner(uid);
+        // create fails if the doc already exists, so a quote counts once per user.
+        allow create: if isOwner(uid)
+          && quoteId.matches('^[0-9]{1,5}$')
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Totals per quote. Only Cloud Functions (admin SDK) read and write these.
+    match /quote_stats/{quoteId} {
+      allow read, write: if false;
+    }
+
+    // The snapshot the app downloads. Read only, and only when signed in.
+    match /stats/{docId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

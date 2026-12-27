@@ -9,8 +9,8 @@ import android.provider.BaseColumns;
  */
 public final class ExternalDbContract {
 
-    public static final String DB_NAME = "quotes.db";
-    public static final int DB_VERSION = 3;
+    public static final String DB_NAME = "quotes_clean.db";
+    public static final int DB_VERSION = 4;
 
     public static final String CONTENT_AUTHORITY = "com.the_closing_speaker.MyContentProvider";
     public static final Uri BASE_CONTENT_URI = Uri.parse("content://" + CONTENT_AUTHORITY);
@@ -27,6 +27,7 @@ public final class ExternalDbContract {
         public static final String AUTHOR_LAST_NAME = "Author Last Name";
         public static final String AUTHOR_GROUP_NAME = "Author Group Name";
         public static final String QUOTE = "Quote";
+        public static final String QUOTE_PLAIN = "QuotePlain";
         public static final String TOPIC = "Topic";
         public static final String REFERENCE = "Reference";
         public static final String DATE = "Date";

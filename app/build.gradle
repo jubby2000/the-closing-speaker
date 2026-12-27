@@ -1,101 +1,79 @@
-buildscript {
-    repositories {
-        jcenter()
-        mavenCentral()
-    }
-
-    dependencies {
-
-    }
+plugins {
+    id 'com.android.application'
+    id 'com.google.gms.google-services'
 }
 
-apply plugin: 'com.android.application'
-
+// Release signing is optional. Create keystore.properties (git-ignored) with
+// keyAlias, keyPassword, storeFile and storePassword to sign a release build.
 def keystorePropertiesFile = rootProject.file("keystore.properties")
 def keystoreProperties = new Properties()
-keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
 
 android {
-    dataBinding {
-        enabled = true
-    }
-    signingConfigs {
-        config {
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
-            storeFile file(keystoreProperties['storeFile'])
-            storePassword keystoreProperties['storePassword']
-        }
-    }
-    compileSdkVersion 26
-    buildToolsVersion '27.0.3'
+    namespace 'com.the_closing_speaker'
+    compileSdk 36
+
     defaultConfig {
-        applicationId "com.the_closing_speaker"
-        minSdkVersion 16
-        targetSdkVersion 26
+        applicationId "com.itsjacob.the_closing_speaker"
+        minSdk 24
+        targetSdk 36
         versionCode 7
         versionName "1.0.6"
         vectorDrawables.useSupportLibrary true
-        multiDexEnabled true
     }
+
+    buildFeatures {
+        dataBinding true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            config {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.config
-            debuggable true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.config
+            }
         }
     }
-    dexOptions {
-        javaMaxHeapSize "4g"
-    }
-}
-
-
-
-repositories {
-    jcenter();
-    maven { url 'https://maven.fabric.io/public' }
-    google()
 }
 
 dependencies {
-    provided fileTree(include: ['*.jar'], dir: 'libs')
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'com.google.android.material:material:1.13.0'
+    implementation 'androidx.cardview:cardview:1.0.0'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
+    implementation 'androidx.palette:palette:1.0.0'
+    implementation 'androidx.browser:browser:1.9.0'
 
-    compile 'com.android.support:appcompat-v7:26.1.0'
-    compile 'com.android.support:customtabs:26.1.0'
-    compile 'com.android.support:palette-v7:26.1.0'
-    compile 'com.android.support:design:26.1.0'
-    compile 'com.android.support:support-v4:26.1.0'
-    compile 'com.android.support:cardview-v7:26.1.0'
-    compile 'com.android.support:recyclerview-v7:26.1.0'
-    compile 'com.android.support:multidex:1.0.3'
+    implementation 'com.google.android.gms:play-services-auth:21.4.0'
+    implementation platform('com.google.firebase:firebase-bom:35.3.0')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-firestore'
+    implementation 'com.google.firebase:firebase-database'
 
-    compile 'com.google.android.gms:play-services-auth:15.0.1'
-    compile 'com.bignerdranch.android:expandablerecyclerview:2.1.1'
-    compile 'com.roughike:bottom-bar:2.3.1'
+    implementation 'com.github.lisawray.groupie:groupie:2.10.1'
+    implementation 'com.github.lisawray.groupie:groupie-databinding:2.10.1'
+    implementation 'com.robinhood.ticker:ticker:2.0.2'
 
-    compile 'com.google.firebase:firebase-invites:15.0.1'
-    compile 'com.google.firebase:firebase-core:15.0.2'
-    compile 'com.google.firebase:firebase-database:15.0.1'
-    compile 'com.google.firebase:firebase-auth:15.1.0'
-    compile 'com.google.firebase:firebase-ads:15.0.1'
-    compile 'com.google.firebase:firebase-firestore:16.0.0'
-    compile 'com.google.firebase:firebase-storage:15.0.2'
-
-    compile 'com.firebaseui:firebase-ui-database:3.1.0'
-    compile 'com.firebaseui:firebase-ui-auth:3.1.0'
-    compile 'com.firebaseui:firebase-ui-storage:3.1.0'
-    compile 'com.firebaseui:firebase-ui:3.1.0'
-
-    compile 'com.facebook.android:facebook-android-sdk:4.27.0'
-    compile 'com.twitter.sdk.android:twitter:3.1.1'
-    compile 'com.android.support.constraint:constraint-layout:1.1.0'
-    compile 'com.xwray:groupie:2.0.0-alpha2'
-    compile 'com.xwray:groupie-databinding:2.0.0-alpha2'
-    compile 'com.robinhood.ticker:ticker:1.2.0'
-    testCompile 'junit:junit:4.12'
+    testImplementation 'junit:junit:4.13.2'
 }
-
-apply plugin: 'com.google.gms.google-services'

@@ -6,12 +6,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.PorterDuff;
 import android.os.Build;
-import android.support.design.widget.Snackbar;
-import android.support.v4.app.ActivityOptionsCompat;
-import android.support.v4.content.ContextCompat;
-import android.support.v4.util.Pair;
-import android.support.v7.widget.CardView;
-import android.support.v7.widget.RecyclerView;
+import com.google.android.material.snackbar.Snackbar;
+import androidx.core.app.ActivityOptionsCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.util.Pair;
+import androidx.cardview.widget.CardView;
+import androidx.recyclerview.widget.RecyclerView;
 import android.view.View;
 import android.view.Window;
 import android.widget.ImageButton;
@@ -88,26 +88,25 @@ public class CardViewHolder extends RecyclerView.ViewHolder{
 
                 Activity activity = (Activity) v.getContext();
 
-                Pair <View, String> navBar = null;
-                Pair <View, String> statBar = null;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    View navigationBar = activity.findViewById(android.R.id.navigationBarBackground);
-                    View statusBar = activity.findViewById(android.R.id.statusBarBackground);
-                    navBar = Pair.create(navigationBar, Window.NAVIGATION_BAR_BACKGROUND_TRANSITION_NAME);
-                    statBar = Pair.create(statusBar, Window.STATUS_BAR_BACKGROUND_TRANSITION_NAME);
+                // The status and navigation bar views are missing on newer Android versions,
+                // and a null shared element crashes, so only add the ones that exist.
+                java.util.List<Pair<View, String>> shared = new java.util.ArrayList<>();
+                View navigationBar = activity.findViewById(android.R.id.navigationBarBackground);
+                View statusBar = activity.findViewById(android.R.id.statusBarBackground);
+                if (statusBar != null) {
+                    shared.add(Pair.create(statusBar, Window.STATUS_BAR_BACKGROUND_TRANSITION_NAME));
                 }
-
-                ActivityOptionsCompat options;
-                if (activity.findViewById(android.R.id.navigationBarBackground) != null) {
-                    options = ActivityOptionsCompat
-                            .makeSceneTransitionAnimation(activity, statBar,
-                                    navBar, author, quote, reference, favorite);
-                } else {
-                    options = ActivityOptionsCompat
-                            .makeSceneTransitionAnimation(activity, statBar,
-                                    author, quote, reference, favorite);
+                if (navigationBar != null) {
+                    shared.add(Pair.create(navigationBar, Window.NAVIGATION_BAR_BACKGROUND_TRANSITION_NAME));
                 }
+                shared.add(author);
+                shared.add(quote);
+                shared.add(reference);
+                shared.add(favorite);
 
+                @SuppressWarnings("unchecked")
+                ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
+                        activity, shared.toArray(new Pair[0]));
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
 //                    v.getContext().startActivity(intent, options.toBundle());

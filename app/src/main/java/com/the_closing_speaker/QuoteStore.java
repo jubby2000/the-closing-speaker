@@ -1,0 +1,194 @@
+package com.the_closing_speaker;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+/**
+ * Reads quotes from the local database (quotes_clean.db). Every method does disk work,
+ * so call them from a background thread.
+ */
+public class QuoteStore {
+
+    /** Author as shown in the A-to-Z list: the group name, or "Last, First". */
+    private static final String AUTHOR_KEY_SQL =
+            "COALESCE(NULLIF(\"Author Group Name\", ''), \"Author Last Name\" || ', ' || \"Author First Name\")";
+
+    public static class Row {
+        public long id;
+        public String topic;
+        public String authorKey;
+        public String author;
+        public String quote;      // HTML
+        public String reference;
+    }
+
+    public static class Ranked {
+        public String label;
+        public String detail;
+        public long count;
+    }
+
+    private final ExternalDbOpenHelper helper;
+
+    public QuoteStore(Context context) {
+        helper = new ExternalDbOpenHelper(context.getApplicationContext());
+    }
+
+    private SQLiteDatabase db() {
+        return helper.openDataBase();
+    }
+
+    public TreeSet<String> topics() {
+        return stringSet("SELECT DISTINCT Topic FROM quotes");
+    }
+
+    public TreeSet<String> authorKeys() {
+        return stringSet("SELECT DISTINCT " + AUTHOR_KEY_SQL + " FROM quotes");
+    }
+
+    private TreeSet<String> stringSet(String sql) {
+        TreeSet<String> out = new TreeSet<>();
+        Cursor c = db().rawQuery(sql, null);
+        try {
+            while (c.moveToNext()) {
+                String s = c.getString(0);
+                if (s != null && !s.trim().isEmpty()) {
+                    out.add(s);
+                }
+            }
+        } finally {
+            c.close();
+        }
+        return out;
+    }
+
+    /** Quotes whose topic, or author key, equals the given text. */
+    public List<Row> rowsFor(String topicOrAuthor) {
+        List<Row> out = new ArrayList<>();
+        if (topicOrAuthor == null) {
+            return out;
+        }
+        String sql = "SELECT _id, Topic, " + AUTHOR_KEY_SQL + ", \"Author Group Name\", "
+                + "\"Author First Name\", \"Author Last Name\", Quote, Reference, Date, \"Page Number\" "
+                + "FROM quotes WHERE Topic = ? OR " + AUTHOR_KEY_SQL + " = ? ORDER BY _id";
+        Cursor c = db().rawQuery(sql, new String[]{topicOrAuthor, topicOrAuthor});
+        try {
+            while (c.moveToNext()) {
+                Row r = new Row();
+                r.id = c.getLong(0);
+                r.topic = c.getString(1);
+                r.authorKey = c.getString(2);
+                String group = c.getString(3);
+                if (has(group)) {
+                    r.author = group;
+                } else {
+                    r.author = c.getString(4) + " " + c.getString(5);
+                }
+                r.quote = c.getString(6);
+                r.reference = fullReference(c.getString(7), c.getString(8), c.getString(9));
+                out.add(r);
+            }
+        } finally {
+            c.close();
+        }
+        return out;
+    }
+
+    private static boolean has(String s) {
+        return s != null && !s.trim().isEmpty();
+    }
+
+    private static String fullReference(String reference, String date, String page) {
+        StringBuilder sb = new StringBuilder(reference == null ? "" : reference);
+        if (has(date)) {
+            sb.append(", ").append(date);
+        }
+        if (has(page)) {
+            sb.append(", ").append(page);
+        }
+        return sb.toString();
+    }
+
+    /** Makes the local Favorite column match the signed-in user's likes. */
+    public void applyLikes(Set<Long> likedIds) {
+        SQLiteDatabase d = db();
+        d.beginTransaction();
+        try {
+            d.execSQL("UPDATE quotes SET Favorite = 'false'");
+            for (Long id : likedIds) {
+                d.execSQL("UPDATE quotes SET Favorite = 'true' WHERE _id = ?", new Object[]{id});
+            }
+            d.setTransactionSuccessful();
+        } finally {
+            d.endTransaction();
+        }
+    }
+
+    public void setFavorite(long id, boolean favorite) {
+        ContentValues values = new ContentValues();
+        values.put(ExternalDbContract.QuoteEntry.FAVORITE, favorite ? "true" : "false");
+        db().update("quotes", values, "_id = ?", new String[]{String.valueOf(id)});
+    }
+
+    public static final int BY_AUTHOR = 0;
+    public static final int BY_TOPIC = 1;
+    public static final int BY_QUOTE = 2;
+
+    /** Adds up the counts per author, topic or quote and returns the top ones. */
+    public List<Ranked> rank(int by, Map<Long, Long> counts, int limit) {
+        Map<String, Ranked> totals = new HashMap<>();
+        Cursor c = db().rawQuery("SELECT _id, Topic, " + AUTHOR_KEY_SQL
+                + ", substr(QuotePlain, 1, 90) FROM quotes", null);
+        try {
+            while (c.moveToNext()) {
+                Long n = counts.get(c.getLong(0));
+                if (n == null || n <= 0) {
+                    continue;
+                }
+                String label;
+                String detail = null;
+                if (by == BY_AUTHOR) {
+                    label = c.getString(2);
+                } else if (by == BY_TOPIC) {
+                    label = c.getString(1);
+                } else {
+                    label = c.getString(3);
+                    detail = c.getString(2);
+                }
+                if (label == null) {
+                    continue;
+                }
+                String key = by == BY_QUOTE ? String.valueOf(c.getLong(0)) : label;
+                Ranked r = totals.get(key);
+                if (r == null) {
+                    r = new Ranked();
+                    r.label = label;
+                    r.detail = detail;
+                    totals.put(key, r);
+                }
+                r.count += n;
+            }
+        } finally {
+            c.close();
+        }
+        List<Ranked> list = new ArrayList<>(totals.values());
+        Collections.sort(list, new Comparator<Ranked>() {
+            @Override
+            public int compare(Ranked a, Ranked b) {
+                return a.count == b.count ? a.label.compareTo(b.label) : (a.count > b.count ? -1 : 1);
+            }
+        });
+        return list.size() > limit ? list.subList(0, limit) : list;
+    }
+}
