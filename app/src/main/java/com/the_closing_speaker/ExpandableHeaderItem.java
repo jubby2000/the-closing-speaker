@@ -1,7 +1,7 @@
 package com.the_closing_speaker;
 
 import android.graphics.drawable.Animatable;
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 import android.view.View;
 
 import com.the_closing_speaker.databinding.ItemHeaderBinding;

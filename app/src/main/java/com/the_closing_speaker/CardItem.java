@@ -1,7 +1,7 @@
 package com.the_closing_speaker;
 
-import android.support.annotation.ColorInt;
-import android.support.annotation.NonNull;
+import androidx.annotation.ColorInt;
+import androidx.annotation.NonNull;
 
 import com.the_closing_speaker.databinding.ItemCardBinding;
 import com.xwray.groupie.databinding.BindableItem;

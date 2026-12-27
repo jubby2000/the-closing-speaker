@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tab_authors"
+        android:icon="@drawable/ic_person_black_24dp"
+        android:title="Authors" />
+    <item
+        android:id="@+id/tab_topics"
+        android:icon="@drawable/ic_subject_black_24dp"
+        android:title="Topics" />
+    <item
+        android:id="@+id/tab_favorites"
+        android:icon="@drawable/ic_favorite_black_24dp"
+        android:title="Favorites" />
+</menu>
