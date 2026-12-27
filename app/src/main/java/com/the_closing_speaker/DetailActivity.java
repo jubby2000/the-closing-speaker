@@ -57,8 +57,9 @@ public class DetailActivity extends AppCompatActivity implements DetailActivityF
         setSupportActionBar(toolbar);
 
         if (topicName != null && getSupportActionBar() != null) {
-            TextView title = (TextView) findViewById(R.id.detail_toolbar_title);
-            title.setText(topicName);
+            com.google.android.material.appbar.CollapsingToolbarLayout collapsing =
+                    (com.google.android.material.appbar.CollapsingToolbarLayout) findViewById(R.id.detail_collapsing_toolbar);
+            collapsing.setTitle(topicName);
             getSupportActionBar().setTitle(null);
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setDisplayShowHomeEnabled(true);

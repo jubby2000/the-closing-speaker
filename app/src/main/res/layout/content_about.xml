@@ -18,7 +18,7 @@
         android:layout_gravity="center_horizontal|center"
         android:gravity="start"
         android:text="@string/about_text"
-        android:textColor="@color/textColor"
+        android:textColor="?attr/colorOnSurface"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
@@ -35,7 +35,7 @@
         android:id="@+id/total_quotes_text_view"
         android:layout_below="@id/stats_for_nerds_text_view"
         android:paddingTop="@dimen/activity_vertical_margin"
-        android:textColor="@color/textColor"
+        android:textColor="?attr/colorOnSurface"
         android:text="@string/total_number_of_quotes"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
@@ -43,7 +43,7 @@
     <TextView
         android:id="@+id/total_authors_text_view"
         android:layout_below="@id/total_quotes_text_view"
-        android:textColor="@color/textColor"
+        android:textColor="?attr/colorOnSurface"
         android:text="@string/total_number_of_authors"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
@@ -51,7 +51,7 @@
     <TextView
         android:id="@+id/total_topics_text_view"
         android:layout_below="@id/total_authors_text_view"
-        android:textColor="@color/textColor"
+        android:textColor="?attr/colorOnSurface"
         android:text="@string/total_number_of_topics"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />

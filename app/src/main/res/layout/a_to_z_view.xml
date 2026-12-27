@@ -24,7 +24,7 @@
             android:id="@+id/a_to_z_list_text_view"
             android:gravity="start|center_vertical"
             android:textStyle="bold"
-            android:textColor="@color/textColor"
+            android:textColor="?attr/colorOnSurface"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
 
@@ -32,7 +32,7 @@
             android:id="@+id/a_to_z_list_sub_text"
             android:gravity="start|center_vertical"
             android:textSize="@dimen/list_item_sub_text_size"
-            android:textColor="@color/subText"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:maxLines="1"
             android:ellipsize="middle"
             android:layout_width="wrap_content"

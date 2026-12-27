@@ -30,6 +30,9 @@
     <string name="rank_quotes">Quotes</string>
     <string name="rank_trending">Trending this week</string>
     <string name="sort_title">Sort</string>
+    <string name="sort_default_short">Default</string>
+    <string name="sort_most_liked_short">Most liked</string>
+    <string name="sort_trending_short">Trending</string>
     <string name="sort_default">Default order</string>
     <string name="sort_most_liked">Most liked first</string>
     <string name="sort_trending">Trending first</string>

@@ -54,6 +54,7 @@ public class QuoteDetailActivity extends AppCompatActivity {
         }
 
         final Context context = this;
+        EdgeToEdge.pad(findViewById(R.id.quote_detail_root));
         String author = getIntent().getStringExtra("author");
         CharSequence quote = getIntent().getCharSequenceExtra("quote");
         String reference = getIntent().getStringExtra("reference");
@@ -68,18 +69,7 @@ public class QuoteDetailActivity extends AppCompatActivity {
         final ImageButton favoriteButton = (ImageButton) findViewById(R.id.detail_favorite_button);
 
         Log.v(LOG_TAG, Boolean.toString(isFavorite));
-        if (isFavorite) {
-            favoriteButton.setImageResource(R.drawable.ic_favorite_black_24dp);
-            favoriteButton.getDrawable()
-                    .mutate()
-                    .setColorFilter(ContextCompat.getColor(this,
-                            R.color.favorite), PorterDuff.Mode.SRC_ATOP);
-        }
-
-        if (!isFavorite) {
-            favoriteButton.setImageResource(R.drawable.ic_favorite_border_black_24dp);
-            favoriteButton.getDrawable().mutate();
-        }
+        showFavoriteIcon(favoriteButton, isFavorite);
 
         ImageButton copyButton = (ImageButton) findViewById(R.id.detail_copy_button);
         ImageButton shareButton = (ImageButton) findViewById(R.id.detail_share_button);
@@ -136,21 +126,16 @@ public class QuoteDetailActivity extends AppCompatActivity {
                 ContentValues values = new ContentValues();
                 if (!isFavorite) {
                     values.put(ExternalDbContract.QuoteEntry.FAVORITE, "true");
-                    favoriteButton.setImageResource(R.drawable.ic_favorite_black_24dp);
-                    favoriteButton.getDrawable()
-                            .mutate()
-                            .setColorFilter(ContextCompat.getColor(context,
-                                    R.color.favorite), PorterDuff.Mode.SRC_ATOP);
                     isFavorite = true;
+                    showFavoriteIcon(favoriteButton, true);
                     Intent returnIntent = new Intent();
                     returnIntent.putExtra("result", isFavorite);
                     returnIntent.putExtra("position", position);
                     setResult(Activity.RESULT_OK, returnIntent);
                 } else {
                     values.put(ExternalDbContract.QuoteEntry.FAVORITE, "false");
-                    favoriteButton.setImageResource(R.drawable.ic_favorite_border_black_24dp);
-                    favoriteButton.getDrawable().mutate();
                     isFavorite = false;
+                    showFavoriteIcon(favoriteButton, false);
                     Intent returnIntent = new Intent();
                     returnIntent.putExtra("result", isFavorite);
                     returnIntent.putExtra("position", position);
@@ -176,4 +161,15 @@ public class QuoteDetailActivity extends AppCompatActivity {
 
     }
 
+
+    private void showFavoriteIcon(ImageButton button, boolean favorite) {
+        int color = favorite
+                ? ContextCompat.getColor(this, R.color.favorite)
+                : com.google.android.material.color.MaterialColors.getColor(button,
+                        com.google.android.material.R.attr.colorOnSecondaryContainer);
+        button.setImageResource(favorite ? R.drawable.ic_favorite_black_24dp
+                : R.drawable.ic_favorite_border_black_24dp);
+        androidx.core.widget.ImageViewCompat.setImageTintList(button,
+                android.content.res.ColorStateList.valueOf(color));
+    }
 }

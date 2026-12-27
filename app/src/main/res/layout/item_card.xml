@@ -4,7 +4,7 @@
     <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/lightGray"
+        android:background="?attr/colorSurfaceContainerLow"
         android:animateLayoutChanges="true"
         android:foreground="?android:attr/selectableItemBackground">
 
@@ -12,7 +12,7 @@
             android:id="@+id/text"
             android:gravity="start|center_vertical"
             android:focusable="true"
-            android:textColor="@color/textColor"
+            android:textColor="?attr/colorOnSurface"
             android:onClick="onItemClick"
             android:clickable="true"
             android:background="?android:attr/selectableItemBackground"

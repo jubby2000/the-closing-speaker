@@ -82,7 +82,6 @@ public class DetailActivityFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setRetainInstance(true);
-        setHasOptionsMenu(true);
         backgroundColor = ContextCompat.getColor(getContext(), com.the_closing_speaker.R.color.background);
         mTopicExtra = getActivity().getIntent().getStringExtra("Topic");
     }
@@ -101,6 +100,21 @@ public class DetailActivityFragment extends Fragment {
 //        getLoaderManager().initLoader(LOADER, args, this);
 
         mRecyclerView = (RecyclerView) view.findViewById(R.id.quote_list);
+
+        com.google.android.material.button.MaterialButtonToggleGroup sortGroup =
+                (com.google.android.material.button.MaterialButtonToggleGroup) view.findViewById(R.id.sort_group);
+        sortGroup.check(R.id.sort_default);
+        sortGroup.addOnButtonCheckedListener(new com.google.android.material.button.MaterialButtonToggleGroup.OnButtonCheckedListener() {
+            @Override
+            public void onButtonChecked(com.google.android.material.button.MaterialButtonToggleGroup group,
+                                        int checkedId, boolean isChecked) {
+                if (!isChecked) {
+                    return;
+                }
+                mSortMode = checkedId == R.id.sort_most_liked ? 1 : checkedId == R.id.sort_trending ? 2 : 0;
+                buildItems();
+            }
+        });
 
         getData();
 
@@ -133,24 +147,6 @@ public class DetailActivityFragment extends Fragment {
     public void onDetach() {
         super.onDetach();
         mListener = null;
-    }
-
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.menu_sort, menu);
-        super.onCreateOptionsMenu(menu, inflater);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
-        if (id == R.id.sort_default || id == R.id.sort_most_liked || id == R.id.sort_trending) {
-            mSortMode = id == R.id.sort_most_liked ? 1 : id == R.id.sort_trending ? 2 : 0;
-            item.setChecked(true);
-            buildItems();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     private void getData() {
