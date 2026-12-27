@@ -2,7 +2,6 @@ const { initializeApp } = require('firebase-admin/app');
 const { getFirestore, FieldValue, Timestamp } = require('firebase-admin/firestore');
 const { onDocumentCreated, onDocumentDeleted } = require('firebase-functions/v2/firestore');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
-const functionsV1 = require('firebase-functions/v1');
 
 initializeApp();
 const db = getFirestore();
@@ -40,9 +39,4 @@ exports.buildStats = onSchedule('every 3 hours', async () => {
     likes,
     trending,
   });
-});
-
-// When an account is deleted, remove its data. Deleting each like fires onLikeDeleted.
-exports.onUserDeleted = functionsV1.auth.user().onDelete(async (user) => {
-  await db.recursiveDelete(db.doc(`users/${user.uid}`));
 });

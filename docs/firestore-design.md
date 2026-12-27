@@ -32,7 +32,7 @@ Start with anonymous sign-in on first launch, so likes work at once. Later the u
 - **New device or restore:** sign in, read `users/{uid}/likes`, mark those quotes as liked locally.
 - **Totals:** `onLikeCreated` and `onLikeDeleted` add or subtract 1 on `quote_stats/{quoteId}`.
 - **Stats snapshot:** `buildStats` runs every 3 hours. It reads `quote_stats` where `likes > 0` and the last 7 days of likes, then writes `stats/current`.
-- **Account deletion:** `onUserDeleted` deletes `users/{uid}`. Each deleted like lowers the total.
+- **Account deletion:** the app first deletes every doc in `users/{uid}/likes`, then deletes the account. Each deleted like lowers the total. (Cloud Functions has no auth-delete trigger on the 2nd generation, which is the only kind that runs on current Node versions.)
 - **App start:** download `stats/current` (one read), put it in a local table `like_totals(quote_id, likes, trending)`.
 
 ## Rankings (all local SQL)
