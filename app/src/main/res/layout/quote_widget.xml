@@ -37,20 +37,15 @@
             android:tint="@color/widget_accent" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_quote"
+    <ListView
+        android:id="@+id/widget_quote_list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="8dp"
         android:layout_weight="1"
-        android:autoSizeMaxTextSize="18sp"
-        android:autoSizeMinTextSize="12sp"
-        android:autoSizeStepGranularity="1sp"
-        android:autoSizeTextType="uniform"
-        android:ellipsize="end"
-        android:fontFamily="serif"
-        android:text="@string/widget_loading"
-        android:textColor="@color/widget_on_surface" />
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:scrollbars="none" />
 
     <TextView
         android:id="@+id/widget_author"

@@ -15,17 +15,17 @@ import java.util.Random;
 
 /**
  * Home screen widget with a quote of the day. The quote changes once a day, and the arrow
- * button picks another one. Only short quotes are used so the text fits.
+ * button picks another one. Long quotes scroll inside the widget.
  */
 public class QuoteWidget extends AppWidgetProvider {
 
     private static final String LOG_TAG = QuoteWidget.class.getSimpleName();
     public static final String REFRESH_QUOTE_ACTION = "com.the_closing_speaker.REFRESH_QUOTE";
 
-    private static final String PREFS = "quote_widget";
-    private static final String PREF_QUOTE_ID = "quote_id";
+    static final String PREFS = "quote_widget";
+    static final String PREF_QUOTE_ID = "quote_id";
     private static final String PREF_DAY = "day";
-    private static final int MAX_QUOTE_CHARS = 180;
+    private static final int MAX_QUOTE_CHARS = 500;
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -53,6 +53,7 @@ public class QuoteWidget extends AppWidgetProvider {
                     QuoteStore.WidgetQuote quote = pickQuote(app, forceNew);
                     if (quote != null) {
                         manager.updateAppWidget(ids, buildViews(app, quote));
+                        manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_quote_list);
                     }
                 } catch (RuntimeException e) {
                     Log.e(LOG_TAG, "Could not update the widget", e);
@@ -91,7 +92,7 @@ public class QuoteWidget extends AppWidgetProvider {
 
     private static RemoteViews buildViews(Context context, QuoteStore.WidgetQuote quote) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.quote_widget);
-        views.setTextViewText(R.id.widget_quote, QuoteText.fromHtml(quote.html));
+        views.setRemoteAdapter(R.id.widget_quote_list, new Intent(context, QuoteWidgetService.class));
         views.setTextViewText(R.id.widget_author, "\u2014 " + quote.author);
         views.setTextViewText(R.id.widget_reference, quote.reference);
 
@@ -100,6 +101,9 @@ public class QuoteWidget extends AppWidgetProvider {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         Intent open = new Intent(context, FirebaseLoginActivity.class);
+        // Taps on the quote list use this template, and the list items fill it in.
+        views.setPendingIntentTemplate(R.id.widget_quote_list, PendingIntent.getActivity(context, 1, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
         views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(context, 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         return views;
