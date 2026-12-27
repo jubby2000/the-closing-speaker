@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget colors. Light theme, brand cyan. Android 12 and up use the wallpaper colors instead. -->
+    <color name="widget_surface">#E0F7FA</color>
+    <color name="widget_on_surface">#00363D</color>
+    <color name="widget_accent">#006064</color>
+    <color name="widget_tonal">#B2EBF2</color>
+    <dimen name="widget_corner_radius">28dp</dimen>
+</resources>
