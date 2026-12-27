@@ -33,8 +33,11 @@
     <string name="sort_default">Default order</string>
     <string name="sort_most_liked">Most liked first</string>
     <string name="sort_trending">Trending first</string>
-    <string name="appwidget_text">EXAMPLE</string>
-    <string name="appwidget_title">Quote of the Day</string>
+    <string name="appwidget_title">Quote of the day</string>
+    <string name="widget_loading">Loading your quote…</string>
+    <string name="widget_description">A new quote every day. Tap the arrow for another one.</string>
+    <string name="widget_preview_quote">‘The best things are always worth finishing.’</string>
+    <string name="widget_preview_author">— Jeffrey R. Holland</string>
     <string name="add_widget">Add widget</string>
     <string name="refresh_button_description">Refresh</string>
 

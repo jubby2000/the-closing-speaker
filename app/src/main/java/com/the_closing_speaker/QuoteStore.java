@@ -120,6 +120,46 @@ public class QuoteStore {
         return sb.toString();
     }
 
+    public static class WidgetQuote {
+        public String html;
+        public String author;
+        public String reference;
+    }
+
+    /** Ids of quotes short enough to fit on the home screen widget. */
+    public long[] shortQuoteIds(int maxChars) {
+        Cursor c = db().rawQuery("SELECT _id FROM quotes WHERE length(QuotePlain) BETWEEN 40 AND ? ORDER BY _id",
+                new String[]{String.valueOf(maxChars)});
+        try {
+            long[] ids = new long[c.getCount()];
+            int i = 0;
+            while (c.moveToNext()) {
+                ids[i++] = c.getLong(0);
+            }
+            return ids;
+        } finally {
+            c.close();
+        }
+    }
+
+    public WidgetQuote widgetQuote(long id) {
+        Cursor c = db().rawQuery("SELECT Quote, \"Author Group Name\", \"Author First Name\", "
+                + "\"Author Last Name\", Reference, Date, \"Page Number\" FROM quotes WHERE _id = ?",
+                new String[]{String.valueOf(id)});
+        try {
+            if (!c.moveToFirst()) {
+                return null;
+            }
+            WidgetQuote q = new WidgetQuote();
+            q.html = c.getString(0);
+            q.author = has(c.getString(1)) ? c.getString(1) : c.getString(2) + " " + c.getString(3);
+            q.reference = fullReference(c.getString(4), c.getString(5), c.getString(6));
+            return q;
+        } finally {
+            c.close();
+        }
+    }
+
     /** Makes the local Favorite column match the signed-in user's likes. */
     public void applyLikes(Set<Long> likedIds) {
         SQLiteDatabase d = db();

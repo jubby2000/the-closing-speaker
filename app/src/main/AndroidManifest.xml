@@ -93,10 +93,6 @@
                 android:resource="@xml/quote_widget_info" />
         </receiver>
 
-        <service
-            android:name=".QuoteWidgetService"
-            android:exported="false"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
         <!-- This meta-data tag is required to use Google Play Services. -->
         <meta-data
             android:name="com.google.android.gms.version"
