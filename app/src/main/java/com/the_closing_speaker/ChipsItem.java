@@ -32,8 +32,8 @@ public class ChipsItem extends BindableItem<ItemChipsBinding> {
 
     @Override
     public void bind(@NonNull ItemChipsBinding binding, int position) {
-        binding.chipsCard.setBackground(CardColors.background(binding.chipsCard, colorIndex, CardColors.BOTTOM));
-        int onColor = CardColors.onContainer(binding.chipsCard, colorIndex);
+        binding.chipsCard.setBackground(CardColors.background(binding.chipsCard, colorIndex, CardColors.BOTTOM, true));
+        int onColor = CardColors.onFill(binding.chipsCard, true);
         ColorStateList chipBackground = ColorStateList.valueOf(
                 Color.argb(40, Color.red(onColor), Color.green(onColor), Color.blue(onColor)));
 

@@ -39,6 +39,7 @@
     <!-- The filled pill behind the selected tab in the bottom bar. -->
     <style name="App.NavActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">?attr/colorPrimary</item>
+        <item name="android:height">40dp</item>
         <item name="shapeAppearance">?attr/shapeAppearanceCornerExtraLarge</item>
     </style>
 

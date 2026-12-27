@@ -101,20 +101,6 @@ public class DetailActivityFragment extends Fragment {
 
         mRecyclerView = (RecyclerView) view.findViewById(R.id.quote_list);
 
-        com.google.android.material.button.MaterialButtonToggleGroup sortGroup =
-                (com.google.android.material.button.MaterialButtonToggleGroup) view.findViewById(R.id.sort_group);
-        sortGroup.check(R.id.sort_default);
-        sortGroup.addOnButtonCheckedListener(new com.google.android.material.button.MaterialButtonToggleGroup.OnButtonCheckedListener() {
-            @Override
-            public void onButtonChecked(com.google.android.material.button.MaterialButtonToggleGroup group,
-                                        int checkedId, boolean isChecked) {
-                if (!isChecked) {
-                    return;
-                }
-                mSortMode = checkedId == R.id.sort_most_liked ? 1 : checkedId == R.id.sort_trending ? 2 : 0;
-                buildItems();
-            }
-        });
 
         getData();
 
@@ -147,6 +133,14 @@ public class DetailActivityFragment extends Fragment {
     public void onDetach() {
         super.onDetach();
         mListener = null;
+    }
+
+    /** Called by the screen's sort menu: 0 default, 1 most liked, 2 trending. */
+    public void setSortMode(int mode) {
+        mSortMode = mode;
+        if (groupAdapter != null) {
+            buildItems();
+        }
     }
 
     private void getData() {

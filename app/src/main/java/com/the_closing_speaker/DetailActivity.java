@@ -1,5 +1,7 @@
 package com.the_closing_speaker;
 
+import android.view.MenuItem;
+import android.view.View;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
@@ -21,6 +23,8 @@ public class DetailActivity extends AppCompatActivity implements DetailActivityF
     //TODO take care of this
     private static final String TOAST_TEXT = "Test ads are being shown. "
             + "To show live ads, replace the ad unit ID in res/values/strings.xml with your own ad unit ID.";
+
+    private int mSortMode = 0;
 
     public static final String LOG_TAG = DetailActivity.class.getSimpleName();
 
@@ -64,6 +68,37 @@ public class DetailActivity extends AppCompatActivity implements DetailActivityF
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setDisplayShowHomeEnabled(true);
         }
+
+        final com.google.android.material.button.MaterialButton sortButton =
+                (com.google.android.material.button.MaterialButton) findViewById(R.id.sort_button);
+        final int[] shortLabels = {R.string.sort_default_short, R.string.sort_most_liked_short,
+                R.string.sort_trending_short};
+        final int[] longLabels = {R.string.sort_default, R.string.sort_most_liked, R.string.sort_trending};
+        sortButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                androidx.appcompat.widget.PopupMenu menu = new androidx.appcompat.widget.PopupMenu(
+                        DetailActivity.this, view);
+                for (int i = 0; i < longLabels.length; i++) {
+                    menu.getMenu().add(0, i, i, longLabels[i]).setCheckable(true).setChecked(i == mSortMode);
+                }
+                menu.getMenu().setGroupCheckable(0, true, true);
+                menu.setOnMenuItemClickListener(new androidx.appcompat.widget.PopupMenu.OnMenuItemClickListener() {
+                    @Override
+                    public boolean onMenuItemClick(MenuItem item) {
+                        mSortMode = item.getItemId();
+                        sortButton.setText(shortLabels[mSortMode]);
+                        androidx.fragment.app.Fragment fragment =
+                                getSupportFragmentManager().findFragmentByTag("detail");
+                        if (fragment instanceof DetailActivityFragment) {
+                            ((DetailActivityFragment) fragment).setSortMode(mSortMode);
+                        }
+                        return true;
+                    }
+                });
+                menu.show();
+            }
+        });
 
     }
     @Override

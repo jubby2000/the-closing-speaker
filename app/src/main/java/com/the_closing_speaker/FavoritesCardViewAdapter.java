@@ -92,7 +92,7 @@ public class FavoritesCardViewAdapter extends RecyclerView.Adapter<CardViewHolde
 
         // The quote column holds HTML (bold, italics, underline, line breaks).
         CharSequence text = QuoteText.fromHtml(quotes.get(position).quote);
-        CardColors.tintQuoteCard(holder.mCardView, position, holder.mFavorite,
+        CardColors.tintQuoteCard(holder.mCardView, holder.mFavorite,
                 holder.mAuthorView, holder.mQuoteView, holder.mReferenceView);
 
         long id = quotes.get(holder.getAdapterPosition()).id;
