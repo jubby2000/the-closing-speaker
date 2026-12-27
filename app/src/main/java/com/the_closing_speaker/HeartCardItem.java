@@ -97,7 +97,7 @@ public class HeartCardItem extends BindableItem<ItemHeartCardBinding> {
             binding.text.setText(authorStringResId);
         }
         if (quoteStringResId != null) {
-            binding.quoteView.setText(quoteStringResId);
+            binding.quoteView.setText(QuoteText.fromHtml(quoteStringResId));
         }
         if (referenceStringResId != null) {
             binding.referenceView.setText(referenceStringResId);
