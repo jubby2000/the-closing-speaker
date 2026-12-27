@@ -35,7 +35,7 @@
     <string name="sort_trending">Trending first</string>
     <string name="appwidget_title">Quote of the day</string>
     <string name="widget_loading">Loading your quote…</string>
-    <string name="widget_description">A new quote every day. Tap the arrow for another one.</string>
+    <string name="widget_description">A new quote every day. Tap the refresh button for another one.</string>
     <string name="widget_preview_quote">‘The best things are always worth finishing.’</string>
     <string name="widget_preview_author">— Jeffrey R. Holland</string>
     <string name="add_widget">Add widget</string>
