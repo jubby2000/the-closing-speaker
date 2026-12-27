@@ -30,7 +30,7 @@ android {
     compileSdkVersion 26
     buildToolsVersion '27.0.3'
     defaultConfig {
-        applicationId "com.the_closing_speaker"
+        applicationId "com.itsjacob.the_closing_speaker"
         minSdkVersion 16
         targetSdkVersion 26
         versionCode 7
