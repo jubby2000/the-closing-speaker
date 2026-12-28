@@ -57,7 +57,12 @@
 
     <string name="title_activity_about">About</string>
     <string name="about_text">I\'ve been working on this project with my dad, Dennis Barlow, for over two years. He\'s been working on it for decades. There\'s a gap in trying to research religious topics. While it\'s easy to look in the topical guide for scriptures, even when that topic isn\'t directly mentioned, the same could not be said for leaders of the Church. I built this app as a quick reference during study or for preparation, but that can be continually added upon as our leaders speak to us. \n\nIf you have found it useful, please consider sharing it.</string>
-    <string name="stats_for_nerds_title">Stats for Nerds:</string>
+    <string name="stats_for_nerds_title">Stats for nerds</string>
+    <string name="about_story_title">Why we made this</string>
+    <string name="share_app">Share the app</string>
+    <string name="stat_quotes">quotes</string>
+    <string name="stat_authors">authors</string>
+    <string name="stat_topics">topics</string>
     <string name="title_activity_login">Sign in</string>
 
     <!-- Strings related to login -->
