@@ -56,9 +56,6 @@ public class MainActivityFragment extends Fragment {
 
     Bundle extras;
     RecyclerView mRecyclerView;
-    private AlphabetRail mRail;
-    private TextView mBubble;
-    private final java.util.Map<String, ExpandableGroup> mGroupsByLetter = new java.util.LinkedHashMap<>();
     private String mCountLabel;
     ProgressBar mProgressBar;
 
@@ -82,26 +79,6 @@ public class MainActivityFragment extends Fragment {
         extras = getArguments();
 
         mRecyclerView = (RecyclerView) view.findViewById(com.the_closing_speaker.R.id.topic_list);
-        mRail = (AlphabetRail) view.findViewById(com.the_closing_speaker.R.id.alphabet_rail);
-        mBubble = (TextView) view.findViewById(com.the_closing_speaker.R.id.rail_bubble);
-        mRail.setListener(new AlphabetRail.Listener() {
-            @Override
-            public void onLetter(String letter) {
-                ExpandableGroup group = mGroupsByLetter.get(letter);
-                if (group != null) {
-                    int position = mAdapter.getAdapterPosition(group);
-                    ((LinearLayoutManager) mRecyclerView.getLayoutManager())
-                            .scrollToPositionWithOffset(position, 0);
-                }
-                mBubble.setText(letter);
-                mBubble.setVisibility(View.VISIBLE);
-            }
-
-            @Override
-            public void onRelease() {
-                mBubble.setVisibility(View.GONE);
-            }
-        });
         mProgressBar = (ProgressBar) getActivity().findViewById(com.the_closing_speaker.R.id.progressBarMain);
         mProgressBar.setVisibility(View.VISIBLE);
 //        SimpleDividerItemDecoration dividerItemDecoration =
@@ -198,10 +175,8 @@ public class MainActivityFragment extends Fragment {
                     new ExpandableHeaderItem(entry.getKey(), subtitle, colorIndex));
             group.add(new ChipsItem(list, colorIndex));
             mAdapter.add(group);
-            mGroupsByLetter.put(entry.getKey(), group);
             colorIndex++;
         }
-        mRail.setLetters(new ArrayList<>(byLetter.keySet()));
         mCountLabel = names.size() + (authors ? " authors" : " topics");
         if (getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).updateSubtitle();

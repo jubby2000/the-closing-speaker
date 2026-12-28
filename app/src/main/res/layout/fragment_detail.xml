@@ -12,46 +12,6 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/sort_group"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginVertical="8dp"
-            app:selectionRequired="true"
-            app:singleSelection="true">
-
-            <Button
-                android:id="@+id/sort_default"
-                style="@style/Widget.Material3Expressive.Button.TonalButton"
-                android:backgroundTint="@color/sort_button_background"
-                android:textColor="@color/sort_button_text"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/sort_default_short" />
-
-            <Button
-                android:id="@+id/sort_most_liked"
-                style="@style/Widget.Material3Expressive.Button.TonalButton"
-                android:backgroundTint="@color/sort_button_background"
-                android:textColor="@color/sort_button_text"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/sort_most_liked_short" />
-
-            <Button
-                android:id="@+id/sort_trending"
-                style="@style/Widget.Material3Expressive.Button.TonalButton"
-                android:backgroundTint="@color/sort_button_background"
-                android:textColor="@color/sort_button_text"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/sort_trending_short" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
-
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/quote_list"
             android:layout_width="match_parent"
