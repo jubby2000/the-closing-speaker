@@ -2,7 +2,6 @@ package com.the_closing_speaker;
 
 import android.app.Activity;
 import android.app.Dialog;
-import android.app.SearchManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -22,8 +21,6 @@ import androidx.core.util.Pair;
 import androidx.core.view.MenuItemCompat;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.SearchView;
-import androidx.appcompat.widget.Toolbar;
 import android.transition.Slide;
 import android.transition.TransitionManager;
 import android.util.Log;
@@ -112,11 +109,20 @@ public class MainActivity extends AppCompatActivity
 //        mProgressBar.setVisibility(View.VISIBLE);
         mBottomBar = (BottomNavigationView) findViewById(R.id.bottomBar);
 
-        Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle(getString(R.string.topic_bar_title));
-        }
+        com.google.android.material.search.SearchBar searchBar = findViewById(R.id.search_bar);
+        setSupportActionBar(searchBar);
+        com.google.android.material.search.SearchView searchView = findViewById(R.id.search_view);
+        searchView.setupWithSearchBar(searchBar);
+        new SearchScreen(this, searchView, findViewById(R.id.search_results));
+        // Keep the search bar below the status bar. The bottom bar pads itself for the gesture bar.
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.coordinator_layout),
+                (v, insets) -> {
+                    androidx.core.graphics.Insets bars = insets.getInsets(
+                            androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                                    | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+                    v.setPadding(bars.left, bars.top, bars.right, 0);
+                    return insets;
+                });
 
         //Add all three fragments to the same view, but hide the ones you don't want to see until click
         mFragmentManager.beginTransaction()
@@ -141,9 +147,6 @@ public class MainActivity extends AppCompatActivity
                 if (tabId == R.id.tab_authors) {
 
 //                    mProgressBar.setVisibility(View.VISIBLE);
-                    if (getSupportActionBar() != null) {
-                        getSupportActionBar().setTitle(getString(R.string.author_bar_title));
-                    }
 
                     FragmentTransaction ft = mFragmentManager.beginTransaction();
                     Bundle args = new Bundle();
@@ -155,12 +158,6 @@ public class MainActivity extends AppCompatActivity
                     ft.replace(R.id.fragment_container, mAuthorFragment);
 //                    ft.setCustomAnimations(R.anim.fade_in, R.anim.fade_out);
 
-                    ft.runOnCommit(new Runnable() {
-                        @Override
-                        public void run() {
-                            updateSubtitle();
-                        }
-                    });
                     ft.commit();
                     // The user selected item number one.
                 }
@@ -168,29 +165,17 @@ public class MainActivity extends AppCompatActivity
                     // The user selected item number two.
 
 //                    mProgressBar.setVisibility(View.VISIBLE);
-                    if (getSupportActionBar() != null) {
-                        getSupportActionBar().setTitle(getString(R.string.topic_bar_title));
-                    }
                     FragmentTransaction ft = mFragmentManager.beginTransaction();
                     ft.setCustomAnimations(R.anim.fade_in, R.anim.fade_out);
 //                    ft.setTransition(ft.TRANSIT_FRAGMENT_FADE);
                     ft.replace(R.id.fragment_container, mTopicFragment);
 //                    ft.setCustomAnimations(R.anim.fade_in, R.anim.fade_out);
 
-                    ft.runOnCommit(new Runnable() {
-                        @Override
-                        public void run() {
-                            updateSubtitle();
-                        }
-                    });
                     ft.commit();
                 }
                 if (tabId == R.id.tab_favorites) {
 
 //                    mProgressBar.setVisibility(View.VISIBLE);
-                    if (getSupportActionBar() != null) {
-                        getSupportActionBar().setTitle(getString(R.string.favorite_bar_title));
-                    }
 
                     FragmentTransaction ft = mFragmentManager.beginTransaction();
                     ft.setCustomAnimations(R.anim.fade_in, R.anim.fade_out);
@@ -198,12 +183,6 @@ public class MainActivity extends AppCompatActivity
                     ft.replace(R.id.fragment_container, mFavoriteFragment);
 //                    ft.setCustomAnimations(R.anim.fade_in, R.anim.fade_out);
 
-                    ft.runOnCommit(new Runnable() {
-                        @Override
-                        public void run() {
-                            updateSubtitle();
-                        }
-                    });
                     ft.commit();
                     // The user selected item number three.
                 }
@@ -230,19 +209,6 @@ public class MainActivity extends AppCompatActivity
                 }
             }
         });
-        final int navMargin = (int) (16 * getResources().getDisplayMetrics().density);
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.bottomBarPill), (v, insets) -> {
-            androidx.core.graphics.Insets bars = insets.getInsets(
-                    androidx.core.view.WindowInsetsCompat.Type.systemBars());
-            android.view.ViewGroup.MarginLayoutParams params =
-                    (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
-            params.bottomMargin = navMargin + bars.bottom;
-            v.setLayoutParams(params);
-            return insets;
-        });
-        // The bar sits inside a floating pill, so it must not pad itself for the system bars.
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(mBottomBar,
-                (v, insets) -> androidx.core.view.WindowInsetsCompat.CONSUMED);
         mBottomBar.setSelectedItemId(R.id.tab_topics);
 
 
@@ -284,79 +250,52 @@ public class MainActivity extends AppCompatActivity
         // Inflate the menu; this adds items to the action bar if it is present.
         getMenuInflater().inflate(R.menu.main, menu);
 
-        MenuItem shareMenuItem = menu.findItem(R.id.menu_share);
-        shareMenuItem.setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
-            @Override
-            public boolean onMenuItemClick(MenuItem item) {
-                onInviteClicked();
-                return true;
-            }
+        MenuItem share = menu.findItem(R.id.menu_share);
+        share.setOnMenuItemClickListener(item -> {
+            onInviteClicked();
+            return true;
         });
-
-        SearchManager searchManager =
-                (SearchManager) getSystemService(Context.SEARCH_SERVICE);
-        MenuItem searchMenuItem = menu.findItem(R.id.menu_search);
-        SearchView searchView = (SearchView) MenuItemCompat.getActionView(searchMenuItem);
-        if (searchView != null) {
-            searchView.setSearchableInfo(
-                    searchManager.getSearchableInfo(
-                            new ComponentName(getApplicationContext(), SearchActivity.class)));
-        }
 
         MenuItem rankings = menu.findItem(R.id.menu_rankings);
-        rankings.setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
-            @Override
-            public boolean onMenuItemClick(MenuItem item) {
-                startActivity(new Intent(MainActivity.this, RankingsActivity.class));
-                return true;
-            }
+        rankings.setOnMenuItemClickListener(item -> {
+            startActivity(new Intent(MainActivity.this, RankingsActivity.class));
+            return true;
         });
 
-        // An anonymous account has nothing to sign out of. Offer Google sign-in instead.
-        boolean anonymous = AccountLink.isAnonymous();
-        MenuItem signIn = menu.findItem(R.id.menu_sign_in);
-        signIn.setVisible(anonymous);
-        signIn.setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
-            @Override
-            public boolean onMenuItemClick(MenuItem item) {
-                AccountLink.start(MainActivity.this);
-                return true;
-            }
+        MenuItem account = menu.findItem(R.id.menu_account);
+        com.google.firebase.auth.FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (!AccountLink.isAnonymous() && user != null) {
+            String name = user.getDisplayName() != null && !user.getDisplayName().isEmpty()
+                    ? user.getDisplayName() : user.getEmail();
+            account.setIcon(new LetterAvatar(this, name));
+        }
+        account.setOnMenuItemClickListener(item -> {
+            showAccountMenu();
+            return true;
         });
-
-        MenuItem signOut = menu.findItem(R.id.menu_sign_out);
-        signOut.setVisible(!anonymous);
-        signOut.setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
-            @Override
-            public boolean onMenuItemClick(MenuItem item) {
-                View currentView = findViewById(android.R.id.content);
-                currentView.setId(R.id.menu_sign_out);
-                onSignOutClick(currentView);
-                return true;
-            }
-        });
-
 
         return true;
     }
 
-    /** Shows how many topics or authors the visible list has, under the title. */
-    public void updateSubtitle() {
-        if (getSupportActionBar() == null) {
+    /** Anonymous users go straight to Google sign-in. Signed-in users get a small menu. */
+    private void showAccountMenu() {
+        if (AccountLink.isAnonymous()) {
+            AccountLink.start(this);
             return;
         }
-        androidx.fragment.app.Fragment visible = mFragmentManager.findFragmentById(R.id.fragment_container);
-        String label = visible instanceof MainActivityFragment
-                ? ((MainActivityFragment) visible).getCountLabel() : null;
-        getSupportActionBar().setSubtitle(label);
-    }
-
-    public void onSignOutClick(View v) {
-        if (v.getId() == R.id.menu_sign_out) {
+        View anchor = findViewById(R.id.menu_account);
+        androidx.appcompat.widget.PopupMenu popup = new androidx.appcompat.widget.PopupMenu(
+                this, anchor != null ? anchor : findViewById(R.id.search_bar));
+        com.google.firebase.auth.FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        String who = user == null ? "" : (user.getEmail() != null ? user.getEmail() : user.getDisplayName());
+        popup.getMenu().add(getString(R.string.signed_in_as, who)).setEnabled(false);
+        popup.getMenu().add(R.string.sign_out_title).setOnMenuItemClickListener(item -> {
             FirebaseAuth.getInstance().signOut();
             startActivity(new Intent(MainActivity.this, FirebaseLoginActivity.class));
             finish();
-        }
+            return true;
+        });
+        popup.show();
     }
 
     private void onInviteClicked() {
