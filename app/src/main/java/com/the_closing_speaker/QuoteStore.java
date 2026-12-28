@@ -188,6 +188,7 @@ public class QuoteStore {
     }
 
     public static class WidgetQuote {
+        public long id;
         public String html;
         public String author;
         public String reference;
@@ -218,10 +219,37 @@ public class QuoteStore {
                 return null;
             }
             WidgetQuote q = new WidgetQuote();
+            q.id = id;
             q.html = c.getString(0);
             q.author = has(c.getString(1)) ? c.getString(1) : c.getString(2) + " " + c.getString(3);
             q.reference = fullReference(c.getString(4), c.getString(5), c.getString(6));
             return q;
+        } finally {
+            c.close();
+        }
+    }
+
+    /** One quote by id, with its liked state, or null if it is not in the database. */
+    public Hit quote(long id) {
+        Cursor c = db().rawQuery("SELECT _id, Topic, " + AUTHOR_KEY_SQL + ", \"Author Group Name\", "
+                + "\"Author First Name\", \"Author Last Name\", Quote, Reference, Date, \"Page Number\", "
+                + "QuotePlain, Favorite FROM quotes WHERE _id = ?", new String[]{String.valueOf(id)});
+        try {
+            if (!c.moveToFirst()) {
+                return null;
+            }
+            Row r = new Row();
+            r.id = c.getLong(0);
+            r.topic = c.getString(1);
+            r.authorKey = c.getString(2);
+            r.author = has(c.getString(3)) ? c.getString(3) : c.getString(4) + " " + c.getString(5);
+            r.quote = c.getString(6);
+            r.reference = fullReference(c.getString(7), c.getString(8), c.getString(9));
+            Hit hit = new Hit();
+            hit.row = r;
+            hit.plain = c.getString(10);
+            hit.favorite = "true".equalsIgnoreCase(c.getString(11));
+            return hit;
         } finally {
             c.close();
         }

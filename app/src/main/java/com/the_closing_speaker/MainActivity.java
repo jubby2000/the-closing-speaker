@@ -268,6 +268,9 @@ public class MainActivity extends AppCompatActivity
             String name = user.getDisplayName() != null && !user.getDisplayName().isEmpty()
                     ? user.getDisplayName() : user.getEmail();
             account.setIcon(new LetterAvatar(this, name));
+            // Swap the letter for the Google profile picture once it loads.
+            int size = Math.round(30 * getResources().getDisplayMetrics().density);
+            ProfilePhoto.load(this, user.getPhotoUrl(), size, photo -> account.setIcon(photo));
         }
         account.setOnMenuItemClickListener(item -> {
             showAccountMenu();

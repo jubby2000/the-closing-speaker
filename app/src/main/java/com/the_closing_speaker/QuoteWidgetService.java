@@ -7,8 +7,9 @@ import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
 
 /**
- * Feeds the widget's quote text into a one-item list. Home screen widgets cannot hold a
- * scroll view, but a list scrolls, so long quotes can be read to the end.
+ * Feeds the widget's quote text into a one-item list on Android 11 and older. Home screen
+ * widgets cannot hold a scroll view, but a list scrolls, so long quotes can be read to the end.
+ * Android 12 and up get the list inside the widget update instead (see QuoteWidget).
  */
 public class QuoteWidgetService extends RemoteViewsService {
 
@@ -21,6 +22,7 @@ public class QuoteWidgetService extends RemoteViewsService {
 
         private final Context context;
         private CharSequence text = "";
+        private long quoteId = -1;
 
         Factory(Context context) {
             this.context = context;
@@ -34,6 +36,7 @@ public class QuoteWidgetService extends RemoteViewsService {
         public void onDataSetChanged() {
             SharedPreferences prefs = context.getSharedPreferences(QuoteWidget.PREFS, Context.MODE_PRIVATE);
             long id = prefs.getLong(QuoteWidget.PREF_QUOTE_ID, -1);
+            quoteId = id;
             QuoteStore.WidgetQuote quote = id < 0 ? null : new QuoteStore(context).widgetQuote(id);
             text = quote == null ? "" : QuoteText.fromHtml(quote.html);
         }
@@ -51,7 +54,8 @@ public class QuoteWidgetService extends RemoteViewsService {
         public RemoteViews getViewAt(int position) {
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.quote_widget_item);
             views.setTextViewText(R.id.widget_item_text, text);
-            views.setOnClickFillInIntent(R.id.widget_item_text, new Intent());
+            views.setOnClickFillInIntent(R.id.widget_item_text,
+                    new Intent().putExtra(FirebaseLoginActivity.EXTRA_QUOTE_ID, quoteId));
             return views;
         }
 

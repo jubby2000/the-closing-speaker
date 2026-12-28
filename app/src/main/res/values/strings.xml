@@ -94,4 +94,5 @@
     <string name="search_quotes">Quotes · %1$d</string>
     <string name="search_recent">Recent</string>
     <string name="search_no_results">No matches for “%1$s”</string>
+    <string name="copied">Copied</string>
 </resources>

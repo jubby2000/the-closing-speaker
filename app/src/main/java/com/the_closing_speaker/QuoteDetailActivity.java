@@ -22,6 +22,18 @@ import android.widget.TextView;
 public class QuoteDetailActivity extends AppCompatActivity {
 
     public static final String LOG_TAG = QuoteDetailActivity.class.getSimpleName();
+
+    /** Opens one quote from outside a list, such as search or the home screen widget. */
+    public static Intent intentFor(android.content.Context context, QuoteStore.Hit hit) {
+        Intent intent = new Intent(context, QuoteDetailActivity.class);
+        intent.putExtra("key", String.valueOf(hit.row.id));
+        intent.putExtra("author", hit.row.author);
+        intent.putExtra("quote", QuoteText.fromHtml(hit.row.quote));
+        intent.putExtra("reference", hit.row.reference);
+        intent.putExtra("position", 0);
+        intent.putExtra("favorite", hit.favorite);
+        return intent;
+    }
     boolean isFavorite;
 
     @Override
@@ -84,34 +96,14 @@ public class QuoteDetailActivity extends AppCompatActivity {
         final Intent returnIntent = new Intent();
         setResult(Activity.RESULT_CANCELED, returnIntent);
 
-        copyButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                String copyFullQuote = quoteText.getText().toString()
-                        + "\n- " + authorText.getText().toString()
-                        + ", " + referenceText.getText().toString();
-                ClipboardManager clipboard = (ClipboardManager)
-                        view.getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-                ClipData clip = ClipData.newPlainText("Quote", copyFullQuote);
-                clipboard.setPrimaryClip(clip);
-
-                final Snackbar snackbar = Snackbar.make(quoteText, "Copied to clipboard", Snackbar.LENGTH_SHORT);
-                snackbar.setAction("OK", new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        snackbar.dismiss();
-                    }
-                });
-                snackbar.show();
-            }
-        });
+        copyButton.setOnClickListener(view -> QuoteCopy.copy(view.getContext(),
+                quoteText.getText(), authorText.getText(), referenceText.getText()));
 
         shareButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                String copyFullQuote = quoteText.getText().toString()
-                        + "\n- " + authorText.getText().toString()
-                        + ", " + referenceText.getText().toString();
+                String copyFullQuote = QuoteCopy.format(quoteText.getText(),
+                        authorText.getText(), referenceText.getText());
                 Intent sharingIntent = new Intent(Intent.ACTION_SEND);
                 sharingIntent.setType("text/plain");
                 sharingIntent.putExtra(Intent.EXTRA_TEXT, copyFullQuote);
