@@ -58,8 +58,12 @@ public class QuoteStore {
     }
 
     private TreeSet<String> stringSet(String sql) {
+        return stringSet(sql, null);
+    }
+
+    private TreeSet<String> stringSet(String sql, String[] args) {
         TreeSet<String> out = new TreeSet<>();
-        Cursor c = db().rawQuery(sql, null);
+        Cursor c = db().rawQuery(sql, args);
         try {
             while (c.moveToNext()) {
                 String s = c.getString(0);
@@ -98,6 +102,69 @@ public class QuoteStore {
                 r.quote = c.getString(6);
                 r.reference = fullReference(c.getString(7), c.getString(8), c.getString(9));
                 out.add(r);
+            }
+        } finally {
+            c.close();
+        }
+        return out;
+    }
+
+    /** One quote found by search. {@code plain} is the quote with no formatting. */
+    public static class Hit {
+        public Row row;
+        public String plain;
+        public boolean favorite;
+    }
+
+    /** What a search found: matching topics, authors and quotes. */
+    public static class SearchResult {
+        public final List<String> topics = new ArrayList<>();
+        public final List<String> authors = new ArrayList<>();
+        public final List<Hit> quotes = new ArrayList<>();
+        public int quoteCount;
+    }
+
+    /** Finds topics, authors and quote text that contain the query, ignoring case. */
+    public SearchResult search(String query, int maxQuotes) {
+        SearchResult out = new SearchResult();
+        String q = query == null ? "" : query.trim();
+        if (q.isEmpty()) {
+            return out;
+        }
+        String like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+        String[] arg = {like};
+        out.topics.addAll(stringSet("SELECT DISTINCT Topic FROM quotes WHERE Topic LIKE ? ESCAPE '\\'", arg));
+        out.authors.addAll(stringSet("SELECT DISTINCT " + AUTHOR_KEY_SQL + " FROM quotes WHERE "
+                + AUTHOR_KEY_SQL + " LIKE ? ESCAPE '\\' OR (\"Author First Name\" || ' ' || \"Author Last Name\") LIKE ? ESCAPE '\\'",
+                new String[]{like, like}));
+
+        Cursor count = db().rawQuery("SELECT COUNT(*) FROM quotes WHERE QuotePlain LIKE ? ESCAPE '\\'", arg);
+        try {
+            out.quoteCount = count.moveToFirst() ? count.getInt(0) : 0;
+        } finally {
+            count.close();
+        }
+
+        String sql = "SELECT _id, Topic, " + AUTHOR_KEY_SQL + ", \"Author Group Name\", "
+                + "\"Author First Name\", \"Author Last Name\", Quote, Reference, Date, \"Page Number\", "
+                + "QuotePlain, Favorite FROM quotes WHERE QuotePlain LIKE ? ESCAPE '\\' ORDER BY _id LIMIT "
+                + Math.max(0, maxQuotes);
+        Cursor c = db().rawQuery(sql, arg);
+        try {
+            while (c.moveToNext()) {
+                Row r = new Row();
+                r.id = c.getLong(0);
+                r.topic = c.getString(1);
+                r.authorKey = c.getString(2);
+                String group = c.getString(3);
+                r.author = has(group) ? group : c.getString(4) + " " + c.getString(5);
+                r.quote = c.getString(6);
+                r.reference = fullReference(c.getString(7), c.getString(8), c.getString(9));
+                Hit hit = new Hit();
+                hit.row = r;
+                hit.plain = c.getString(10);
+                hit.favorite = "true".equalsIgnoreCase(c.getString(11));
+                out.quotes.add(hit);
             }
         } finally {
             c.close();

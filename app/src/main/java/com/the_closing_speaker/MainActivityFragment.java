@@ -56,7 +56,6 @@ public class MainActivityFragment extends Fragment {
 
     Bundle extras;
     RecyclerView mRecyclerView;
-    private String mCountLabel;
     ProgressBar mProgressBar;
 
     public MainActivityFragment() {
@@ -177,10 +176,6 @@ public class MainActivityFragment extends Fragment {
             mAdapter.add(group);
             colorIndex++;
         }
-        mCountLabel = names.size() + (authors ? " authors" : " topics");
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).updateSubtitle();
-        }
 
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mRecyclerView.setAdapter(mAdapter);
@@ -204,10 +199,6 @@ public class MainActivityFragment extends Fragment {
     }
 
 
-
-    public String getCountLabel() {
-        return mCountLabel;
-    }
 
     public void scrollToTop() {
         mRecyclerView.smoothScrollToPosition(0);

@@ -36,14 +36,6 @@
 
     <style name="AppTheme.NoActionBar" />
 
-    <!-- The filled pill behind the selected tab in the bottom bar. -->
-    <style name="App.NavActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">?attr/colorPrimary</item>
-        <item name="android:height">48dp</item>
-        <item name="expandedHeight">48dp</item>
-        <item name="shapeAppearance">?attr/shapeAppearanceCornerExtraLarge</item>
-    </style>
-
     <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.Material3.ActionBar" />
 
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.Material3" />
