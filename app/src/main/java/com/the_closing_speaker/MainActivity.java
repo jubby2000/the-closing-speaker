@@ -231,7 +231,7 @@ public class MainActivity extends AppCompatActivity
             }
         });
         final int navMargin = (int) (16 * getResources().getDisplayMetrics().density);
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(mBottomBar, (v, insets) -> {
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.bottomBarPill), (v, insets) -> {
             androidx.core.graphics.Insets bars = insets.getInsets(
                     androidx.core.view.WindowInsetsCompat.Type.systemBars());
             android.view.ViewGroup.MarginLayoutParams params =
@@ -240,6 +240,9 @@ public class MainActivity extends AppCompatActivity
             v.setLayoutParams(params);
             return insets;
         });
+        // The bar sits inside a floating pill, so it must not pad itself for the system bars.
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(mBottomBar,
+                (v, insets) -> androidx.core.view.WindowInsetsCompat.CONSUMED);
         mBottomBar.setSelectedItemId(R.id.tab_topics);
 
 

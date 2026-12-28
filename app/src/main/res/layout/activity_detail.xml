@@ -19,6 +19,7 @@
             style="?attr/collapsingToolbarLayoutLargeStyle"
             android:layout_width="match_parent"
             android:layout_height="?attr/collapsingToolbarLayoutLargeSize"
+            app:expandedTitleMarginBottom="16dp"
             app:expandedTitleMarginEnd="150dp"
             app:expandedTitleTextAppearance="?attr/textAppearanceHeadlineLarge"
             app:maxLines="2"
@@ -38,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|end"
                 android:layout_marginEnd="16dp"
-                android:layout_marginBottom="30dp"
+                android:layout_marginBottom="5dp"
                 android:text="@string/sort_default_short"
                 app:icon="@drawable/ic_sort_24dp" />
 
