@@ -32,6 +32,10 @@ public class FirebaseLoginActivity extends AppCompatActivity {
 
     private static final int RC_SIGN_IN = 123;
 
+    /** Set by the home screen widget: open this quote once signed in. */
+    public static final String EXTRA_QUOTE_ID = "quote_id";
+    public static final String ACTION_OPEN_QUOTE = "com.the_closing_speaker.OPEN_QUOTE";
+
     View mRootView;
 
     @Override
@@ -60,8 +64,30 @@ public class FirebaseLoginActivity extends AppCompatActivity {
     }
 
     private void openMain() {
-        startActivity(new Intent(this, MainActivity.class));
-        finish();
+        long id = getIntent().getLongExtra(EXTRA_QUOTE_ID, -1);
+        if (ACTION_OPEN_QUOTE.equals(getIntent().getAction())) {
+            // The widget's own record of what it shows, in case the launcher held an old tap link.
+            id = getSharedPreferences(QuoteWidget.PREFS, MODE_PRIVATE).getLong(QuoteWidget.PREF_QUOTE_ID, id);
+        }
+        final long quoteId = id;
+        if (quoteId < 0) {
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
+            return;
+        }
+        new Thread(() -> {
+            final QuoteStore.Hit hit = new QuoteStore(this).quote(quoteId);
+            runOnUiThread(() -> {
+                Intent main = new Intent(this, MainActivity.class);
+                if (hit == null) {
+                    startActivity(main);
+                } else {
+                    // Main sits under the quote, so Back from the quote lands in the app.
+                    startActivities(new Intent[]{main, QuoteDetailActivity.intentFor(this, hit)});
+                }
+                finish();
+            });
+        }).start();
     }
 
     //TODO move these to an activity that is already signed in - ie mainactivity

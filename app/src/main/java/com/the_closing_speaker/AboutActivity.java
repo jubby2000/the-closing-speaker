@@ -41,10 +41,18 @@ public class AboutActivity extends AppCompatActivity implements LoaderManager.Lo
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_about);
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
-        mTotalAuthors = (TextView) findViewById(R.id.total_authors_text_view);
-        mTotalTopics = (TextView) findViewById(R.id.total_topics_text_view);
-        mTotalQuotes = (TextView) findViewById(R.id.total_quotes_text_view);
+        mTotalQuotes = statTile(R.id.stat_quotes, R.string.stat_quotes);
+        mTotalAuthors = statTile(R.id.stat_authors, R.string.stat_authors);
+        mTotalTopics = statTile(R.id.stat_topics, R.string.stat_topics);
         mDeleteButton = (Button) findViewById(R.id.delete_account_button);
+
+        findViewById(R.id.share_app_button).setOnClickListener(v -> {
+            Intent intent = new Intent(Intent.ACTION_SEND);
+            intent.setType("text/plain");
+            intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.invitation_title));
+            intent.putExtra(Intent.EXTRA_TEXT, getString(R.string.invitation_message));
+            startActivity(Intent.createChooser(intent, getString(R.string.invitation_title)));
+        });
 
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -53,6 +61,17 @@ public class AboutActivity extends AppCompatActivity implements LoaderManager.Lo
         quoteArgs.putString("uri", ExternalDbContract.QuoteEntry.CONTENT_URI.toString());
         getSupportLoaderManager().initLoader(QUOTES_LOADER, quoteArgs, this);
 
+    }
+
+    /** Sets a stat tile's label and returns its number view. */
+    private TextView statTile(int tileId, int labelRes) {
+        View tile = findViewById(tileId);
+        ((TextView) tile.findViewById(R.id.stat_label)).setText(labelRes);
+        return tile.findViewById(R.id.stat_number);
+    }
+
+    private static String count(int n) {
+        return NumberFormat.getNumberInstance(Locale.US).format(n);
     }
 
     @Override
@@ -87,9 +106,7 @@ public class AboutActivity extends AppCompatActivity implements LoaderManager.Lo
         switch (loader.getId()) {
             case QUOTES_LOADER:
                 if (cursor != null) {
-                    String quoteTotal = "Total number of quotes: "
-                            + NumberFormat.getNumberInstance(Locale.US).format(cursor.getCount());
-                    mTotalQuotes.setText(quoteTotal);
+                    mTotalQuotes.setText(count(cursor.getCount()));
 
                     List<String> authors = new ArrayList<>();
                     for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
@@ -105,9 +122,7 @@ public class AboutActivity extends AppCompatActivity implements LoaderManager.Lo
                         }
                     }
 
-                    String authorTotal = "Total number of authors: "
-                            + NumberFormat.getNumberInstance(Locale.US).format(authors.size());
-                    mTotalAuthors.setText(authorTotal);
+                    mTotalAuthors.setText(count(authors.size()));
 
                     List<String> topics = new ArrayList<>();
                     for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
@@ -118,9 +133,7 @@ public class AboutActivity extends AppCompatActivity implements LoaderManager.Lo
                             }
                         }
                     }
-                    String topicTotal = "Total number of topics: "
-                            + NumberFormat.getNumberInstance(Locale.US).format(topics.size());
-                    mTotalTopics.setText(topicTotal);
+                    mTotalTopics.setText(count(topics.size()));
 
                 }
                 break;

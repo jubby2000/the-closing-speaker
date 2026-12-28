@@ -122,6 +122,11 @@ public class HeartCardItem extends BindableItem<ItemHeartCardBinding> {
                 onClickListener.onClick(HeartCardItem.this, position);
             }
         });
+        binding.cardView.setOnLongClickListener(view -> {
+            QuoteCopy.copy(view.getContext(), binding.quoteView.getText(),
+                    binding.text.getText(), binding.referenceView.getText());
+            return true;
+        });
 
         binding.favorite.setOnClickListener(new View.OnClickListener() {
             @Override

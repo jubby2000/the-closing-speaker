@@ -43,27 +43,10 @@ public class CardViewHolder extends RecyclerView.ViewHolder{
         mFavorite = (ImageButton) itemView.findViewById(R.id.favorite_button);
 
 
-        mCardView.setOnLongClickListener(new View.OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View view) {
-                String copyFullQuote = mQuoteView.getText().toString() + "\n- " +
-                        mAuthorView.getText().toString() + ", " + mReferenceView.getText().toString();
-                android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
-                        view.getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-                ClipData clip = ClipData.newPlainText("Quote", copyFullQuote);
-                clipboard.setPrimaryClip(clip);
-
-                final Snackbar snackbar = Snackbar.make(itemView, "Copied to clipboard", Snackbar.LENGTH_SHORT);
-                snackbar.setAction("OK", new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        snackbar.dismiss();
-                    }
-                });
-                snackbar.show();
-//                view.playSoundEffect(SoundEffectConstants.CLICK);
-                return true;
-            }
+        mCardView.setOnLongClickListener(view -> {
+            QuoteCopy.copy(view.getContext(), mQuoteView.getText(),
+                    mAuthorView.getText(), mReferenceView.getText());
+            return true;
         });
         mCardView.setOnClickListener(new View.OnClickListener() {
             @Override

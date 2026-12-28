@@ -202,14 +202,7 @@ public class SearchScreen {
 
     private void openQuote(QuoteStore.Hit hit) {
         saveRecent(currentQuery);
-        Intent intent = new Intent(activity, QuoteDetailActivity.class);
-        intent.putExtra("key", String.valueOf(hit.row.id));
-        intent.putExtra("author", hit.row.author);
-        intent.putExtra("quote", QuoteText.fromHtml(hit.row.quote));
-        intent.putExtra("reference", hit.row.reference);
-        intent.putExtra("position", 0);
-        intent.putExtra("favorite", hit.favorite);
-        activity.startActivity(intent);
+        activity.startActivity(QuoteDetailActivity.intentFor(activity, hit));
     }
 
     /** A short part of the quote around the first match, with the match in bold color. */
@@ -355,6 +348,11 @@ public class SearchScreen {
                             .setText(snippet(row.hit.plain, row.query, highlight));
                     ((TextView) v.findViewById(R.id.search_quote_author)).setText(row.hit.row.author);
                     v.setOnClickListener(c -> openQuote(row.hit));
+                    v.setOnLongClickListener(c -> {
+                        QuoteCopy.copy(c.getContext(), QuoteText.fromHtml(row.hit.row.quote),
+                                row.hit.row.author, row.hit.row.reference);
+                        return true;
+                    });
                     break;
                 }
                 case Row.RECENT:

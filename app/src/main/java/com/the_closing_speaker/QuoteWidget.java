@@ -20,6 +20,8 @@ import java.util.Random;
 public class QuoteWidget extends AppWidgetProvider {
 
     private static final String LOG_TAG = QuoteWidget.class.getSimpleName();
+    private static final java.util.concurrent.ExecutorService WORKER =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
     public static final String REFRESH_QUOTE_ACTION = "com.the_closing_speaker.REFRESH_QUOTE";
 
     static final String PREFS = "quote_widget";
@@ -46,14 +48,17 @@ public class QuoteWidget extends AppWidgetProvider {
     private static void render(final Context context, final AppWidgetManager manager, final int[] ids,
                                final boolean forceNew, final PendingResult result) {
         final Context app = context.getApplicationContext();
-        new Thread(new Runnable() {
+        // One at a time: two updates at once could leave one quote's author under another's text.
+        WORKER.execute(new Runnable() {
             @Override
             public void run() {
                 try {
                     QuoteStore.WidgetQuote quote = pickQuote(app, forceNew);
                     if (quote != null) {
                         manager.updateAppWidget(ids, buildViews(app, quote));
-                        manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_quote_list);
+                        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) {
+                            manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_quote_list);
+                        }
                     }
                 } catch (RuntimeException e) {
                     Log.e(LOG_TAG, "Could not update the widget", e);
@@ -63,7 +68,7 @@ public class QuoteWidget extends AppWidgetProvider {
                     }
                 }
             }
-        }).start();
+        });
     }
 
     /** The saved quote for today, or a new one on a new day or when the user asks for one. */
@@ -92,7 +97,20 @@ public class QuoteWidget extends AppWidgetProvider {
 
     private static RemoteViews buildViews(Context context, QuoteStore.WidgetQuote quote) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.quote_widget);
-        views.setRemoteAdapter(R.id.widget_quote_list, new Intent(context, QuoteWidgetService.class));
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            // The list ships inside this update. Android 16 holds back updates for widgets that
+            // use a list service, which left the author line one quote behind the text.
+            RemoteViews item = new RemoteViews(context.getPackageName(), R.layout.quote_widget_item);
+            item.setTextViewText(R.id.widget_item_text, QuoteText.fromHtml(quote.html));
+            item.setOnClickFillInIntent(R.id.widget_item_text,
+                    new Intent().putExtra(FirebaseLoginActivity.EXTRA_QUOTE_ID, quote.id));
+            views.setRemoteAdapter(R.id.widget_quote_list, new RemoteViews.RemoteCollectionItems.Builder()
+                    .addItem(quote.id, item)
+                    .setViewTypeCount(1)
+                    .build());
+        } else {
+            views.setRemoteAdapter(R.id.widget_quote_list, new Intent(context, QuoteWidgetService.class));
+        }
         views.setTextViewText(R.id.widget_author, "\u2014 " + quote.author);
         views.setTextViewText(R.id.widget_reference, quote.reference);
 
@@ -100,10 +118,15 @@ public class QuoteWidget extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widget_refresh, PendingIntent.getBroadcast(context, 0, refresh,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
-        Intent open = new Intent(context, FirebaseLoginActivity.class);
+        // Its own action, so Android doesn't reuse a tap link saved by an older version.
+        Intent open = new Intent(context, FirebaseLoginActivity.class)
+                .setAction(FirebaseLoginActivity.ACTION_OPEN_QUOTE)
+                .putExtra(FirebaseLoginActivity.EXTRA_QUOTE_ID, quote.id)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         // Taps on the quote list use this template, and the list items fill it in.
-        views.setPendingIntentTemplate(R.id.widget_quote_list, PendingIntent.getActivity(context, 1, open,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
+        PendingIntent template = PendingIntent.getActivity(context, 1, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
+        views.setPendingIntentTemplate(R.id.widget_quote_list, template);
         views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(context, 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         return views;

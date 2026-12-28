@@ -265,9 +265,25 @@ public class MainActivity extends AppCompatActivity
         MenuItem account = menu.findItem(R.id.menu_account);
         com.google.firebase.auth.FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (!AccountLink.isAnonymous() && user != null) {
-            String name = user.getDisplayName() != null && !user.getDisplayName().isEmpty()
-                    ? user.getDisplayName() : user.getEmail();
+            // A guest account that was linked to Google keeps the name and photo on the
+            // Google entry only, so look there when the main profile is empty.
+            String name = user.getDisplayName();
+            android.net.Uri photoUrl = user.getPhotoUrl();
+            for (com.google.firebase.auth.UserInfo info : user.getProviderData()) {
+                if (name == null || name.isEmpty()) {
+                    name = info.getDisplayName();
+                }
+                if (photoUrl == null) {
+                    photoUrl = info.getPhotoUrl();
+                }
+            }
+            if (name == null || name.isEmpty()) {
+                name = user.getEmail();
+            }
             account.setIcon(new LetterAvatar(this, name));
+            // Swap the letter for the Google profile picture once it loads.
+            int size = Math.round(30 * getResources().getDisplayMetrics().density);
+            ProfilePhoto.load(this, photoUrl, size, photo -> account.setIcon(photo));
         }
         account.setOnMenuItemClickListener(item -> {
             showAccountMenu();
