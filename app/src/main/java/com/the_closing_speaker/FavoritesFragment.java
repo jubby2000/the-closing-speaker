@@ -64,6 +64,7 @@ public class FavoritesFragment extends Fragment implements LoaderManager.LoaderC
 
         //Initialize RecyclerView to set data on later
         mRecyclerView = (RecyclerView) view.findViewById(R.id.quote_list);
+        view.findViewById(R.id.sort_group).setVisibility(View.GONE);
         emptyLayout = (LinearLayout) view.findViewById(R.id.empty_view);
 
         randomizeButton = (Button) emptyLayout.findViewById(R.id.random_topic_button);
@@ -181,7 +182,6 @@ public class FavoritesFragment extends Fragment implements LoaderManager.LoaderC
 
 
                 } while (quoteCursor.moveToNext());
-                quoteCursor.close();
             }
             mAdapter = new FavoritesCardViewAdapter(this.getContext(), quotes);
             if (mAdapter.getItemCount() != 0 && mAdapter != null) {

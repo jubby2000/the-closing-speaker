@@ -33,7 +33,13 @@ public class RankingsActivity extends AppCompatActivity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setFitsSystemWindows(true);
+        EdgeToEdge.pad(root);
+
+        TextView heading = new TextView(this);
+        heading.setText(R.string.rankings_title);
+        heading.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_HeadlineMedium);
+        heading.setPadding(48, 48, 48, 16);
+        root.addView(heading);
 
         Spinner spinner = new Spinner(this);
         spinner.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,

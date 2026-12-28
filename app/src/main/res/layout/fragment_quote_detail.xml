@@ -14,7 +14,7 @@
         <!--android:textIsSelectable="true"-->
         <!--android:fontFamily="serif"-->
         <!--android:transitionName="quote"-->
-        <!--android:textColor="@color/textColor"-->
+        <!--android:textColor="?attr/colorOnSurface"-->
         <!--android:layout_width="match_parent"-->
         <!--android:layout_height="match_parent" />-->
 
@@ -54,7 +54,7 @@
                     android:gravity="center_vertical|start"
                     android:layout_gravity="center_vertical"
                     android:textStyle="bold"
-                    android:textColor="@color/textColor"
+                    android:textColor="?attr/colorOnSurface"
                     android:fontFamily="serif"
                     android:layout_weight="7"
                     android:layout_width="0dp"
@@ -86,7 +86,7 @@
                     android:padding="12dp"
                     android:fontFamily="serif"
                     android:transitionName="quote"
-                    android:textColor="@color/textColor"
+                    android:textColor="?attr/colorOnSurface"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
@@ -102,7 +102,7 @@
                 android:padding="12dp"
                 android:fontFamily="serif"
                 android:transitionName="reference"
-                android:textColor="@color/textColor"
+                android:textColor="?attr/colorOnSurface"
                 android:textStyle="italic"
                 android:gravity="end"
                 android:layout_width="match_parent"
