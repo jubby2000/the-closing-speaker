@@ -18,4 +18,8 @@
     <color name="md_surface_container">#1A2122</color>
     <color name="md_surface_container_high">#252B2C</color>
     <color name="md_surface_container_highest">#2F3637</color>
+    <color name="md_tertiary">#F2BF6B</color>
+    <color name="md_on_tertiary">#432C00</color>
+    <color name="md_tertiary_container">#5E4200</color>
+    <color name="md_on_tertiary_container">#FFDDB8</color>
 </resources>

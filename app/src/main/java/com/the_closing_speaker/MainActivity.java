@@ -155,6 +155,12 @@ public class MainActivity extends AppCompatActivity
                     ft.replace(R.id.fragment_container, mAuthorFragment);
 //                    ft.setCustomAnimations(R.anim.fade_in, R.anim.fade_out);
 
+                    ft.runOnCommit(new Runnable() {
+                        @Override
+                        public void run() {
+                            updateSubtitle();
+                        }
+                    });
                     ft.commit();
                     // The user selected item number one.
                 }
@@ -171,6 +177,12 @@ public class MainActivity extends AppCompatActivity
                     ft.replace(R.id.fragment_container, mTopicFragment);
 //                    ft.setCustomAnimations(R.anim.fade_in, R.anim.fade_out);
 
+                    ft.runOnCommit(new Runnable() {
+                        @Override
+                        public void run() {
+                            updateSubtitle();
+                        }
+                    });
                     ft.commit();
                 }
                 if (tabId == R.id.tab_favorites) {
@@ -186,6 +198,12 @@ public class MainActivity extends AppCompatActivity
                     ft.replace(R.id.fragment_container, mFavoriteFragment);
 //                    ft.setCustomAnimations(R.anim.fade_in, R.anim.fade_out);
 
+                    ft.runOnCommit(new Runnable() {
+                        @Override
+                        public void run() {
+                            updateSubtitle();
+                        }
+                    });
                     ft.commit();
                     // The user selected item number three.
                 }
@@ -211,6 +229,16 @@ public class MainActivity extends AppCompatActivity
                     mAuthorFragment.scrollToTop();
                 }
             }
+        });
+        final int navMargin = (int) (16 * getResources().getDisplayMetrics().density);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(mBottomBar, (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            android.view.ViewGroup.MarginLayoutParams params =
+                    (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            params.bottomMargin = navMargin + bars.bottom;
+            v.setLayoutParams(params);
+            return insets;
         });
         mBottomBar.setSelectedItemId(R.id.tab_topics);
 
@@ -307,6 +335,17 @@ public class MainActivity extends AppCompatActivity
 
 
         return true;
+    }
+
+    /** Shows how many topics or authors the visible list has, under the title. */
+    public void updateSubtitle() {
+        if (getSupportActionBar() == null) {
+            return;
+        }
+        androidx.fragment.app.Fragment visible = mFragmentManager.findFragmentById(R.id.fragment_container);
+        String label = visible instanceof MainActivityFragment
+                ? ((MainActivityFragment) visible).getCountLabel() : null;
+        getSupportActionBar().setSubtitle(label);
     }
 
     public void onSignOutClick(View v) {

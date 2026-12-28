@@ -16,8 +16,21 @@ public class ExpandableHeaderItem extends HeaderItem implements ExpandableItem {
 
     private ExpandableGroup expandableGroup;
 
-    public ExpandableHeaderItem(String titleStringResId, String subtitleResId) {
+    private final int colorIndex;
+
+    public ExpandableHeaderItem(String titleStringResId, String subtitleResId, int colorIndex) {
         super(titleStringResId, subtitleResId);
+        this.colorIndex = colorIndex;
+    }
+
+    private void paint(ItemHeaderBinding binding) {
+        binding.headerItem.setBackground(CardColors.background(binding.headerItem, colorIndex,
+                expandableGroup.isExpanded() ? CardColors.TOP : CardColors.WHOLE));
+        int onColor = CardColors.onContainer(binding.headerItem, colorIndex);
+        binding.title.setTextColor(onColor);
+        binding.subtitle.setTextColor(onColor);
+        binding.icon.setColorFilter(onColor);
+        binding.subtitle.setVisibility(expandableGroup.isExpanded() ? View.GONE : View.VISIBLE);
     }
 
     @Override public void bind(@NonNull final ItemHeaderBinding viewBinding, int position) {
@@ -26,15 +39,11 @@ public class ExpandableHeaderItem extends HeaderItem implements ExpandableItem {
         // Initial icon state -- not animated.
         viewBinding.icon.setVisibility(View.VISIBLE);
         viewBinding.icon.setImageResource(expandableGroup.isExpanded() ? R.drawable.collapse : R.drawable.expand);
+        paint(viewBinding);
         viewBinding.headerItem.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
                 expandableGroup.onToggleExpanded();
-                if (expandableGroup.isExpanded()) {
-                    viewBinding.subtitle.setVisibility(View.GONE);
-                } else {
-                    viewBinding.subtitle.setVisibility(View.VISIBLE);
-                }
-
+                paint(viewBinding);
                 bindIcon(viewBinding);
             }
         });
@@ -45,6 +54,7 @@ public class ExpandableHeaderItem extends HeaderItem implements ExpandableItem {
         viewBinding.icon.setImageResource(expandableGroup.isExpanded() ? R.drawable.collapse_animated : R.drawable.expand_animated);
         Animatable drawable = (Animatable) viewBinding.icon.getDrawable();
         drawable.start();
+        viewBinding.icon.setColorFilter(CardColors.onContainer(viewBinding.headerItem, colorIndex));
     }
 
     @Override public void setExpandableGroup(@NonNull ExpandableGroup onToggleListener) {

@@ -1,4 +1,5 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/fragment_main"
     android:layout_width="match_parent"
@@ -9,7 +10,29 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/topic_list"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
-    </androidx.recyclerview.widget.RecyclerView>
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingEnd="20dp"
+        android:paddingBottom="120dp" />
+
+    <com.the_closing_speaker.AlphabetRail
+        android:id="@+id/alphabet_rail"
+        android:layout_width="28dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginBottom="48dp" />
+
+    <TextView
+        android:id="@+id/rail_bubble"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_gravity="center"
+        android:background="@drawable/rail_bubble_background"
+        android:gravity="center"
+        android:textColor="?attr/colorOnPrimary"
+        android:textSize="36sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:text="A" />
 
 </FrameLayout>

@@ -19,6 +19,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import com.google.firebase.database.ChildEventListener;
 import com.google.firebase.database.DataSnapshot;
@@ -55,6 +56,10 @@ public class MainActivityFragment extends Fragment {
 
     Bundle extras;
     RecyclerView mRecyclerView;
+    private AlphabetRail mRail;
+    private TextView mBubble;
+    private final java.util.Map<String, ExpandableGroup> mGroupsByLetter = new java.util.LinkedHashMap<>();
+    private String mCountLabel;
     ProgressBar mProgressBar;
 
     public MainActivityFragment() {
@@ -77,6 +82,26 @@ public class MainActivityFragment extends Fragment {
         extras = getArguments();
 
         mRecyclerView = (RecyclerView) view.findViewById(com.the_closing_speaker.R.id.topic_list);
+        mRail = (AlphabetRail) view.findViewById(com.the_closing_speaker.R.id.alphabet_rail);
+        mBubble = (TextView) view.findViewById(com.the_closing_speaker.R.id.rail_bubble);
+        mRail.setListener(new AlphabetRail.Listener() {
+            @Override
+            public void onLetter(String letter) {
+                ExpandableGroup group = mGroupsByLetter.get(letter);
+                if (group != null) {
+                    int position = mAdapter.getAdapterPosition(group);
+                    ((LinearLayoutManager) mRecyclerView.getLayoutManager())
+                            .scrollToPositionWithOffset(position, 0);
+                }
+                mBubble.setText(letter);
+                mBubble.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onRelease() {
+                mBubble.setVisibility(View.GONE);
+            }
+        });
         mProgressBar = (ProgressBar) getActivity().findViewById(com.the_closing_speaker.R.id.progressBarMain);
         mProgressBar.setVisibility(View.VISIBLE);
 //        SimpleDividerItemDecoration dividerItemDecoration =
@@ -147,69 +172,40 @@ public class MainActivityFragment extends Fragment {
     }
 
     private void setData(TreeSet<String> topicSet, TreeSet<String> authorSet) {
+        // The topics tab has no arguments, the authors tab does.
+        boolean authors = extras != null;
+        TreeSet<String> names = authors ? authorSet : topicSet;
 
-        TreeSet<String> alphaTopicSet = new TreeSet<>();
-        TreeSet<String> alphaAuthorSet = new TreeSet<>();
-
-
-        for (String topic : topicSet) {
-            String firstLetter = topic.substring(0, 1);
-            alphaTopicSet.add(firstLetter);
-        }
-
-        for (String author : authorSet) {
-            String firstLetter = author.substring(0, 1);
-            alphaAuthorSet.add(firstLetter);
-        }
-
-        if (extras == null) {
-            //Run through for topics tab
-            for (String a : alphaTopicSet) {
-                String subtitle = "";
-                int count = -1;
-                for (String b : topicSet) {
-                    if (b.substring(0, 1).equals(a)) {
-                        if (count < 0) {
-                            subtitle +=b;
-                        }
-                        count++;
-                    }
-                }
-                subtitle+=" and ("+count+") more";
-                ExpandableHeaderItem headerItem = new ExpandableHeaderItem(a, subtitle);
-                ExpandableGroup group = new ExpandableGroup(headerItem);
-                for (String t : topicSet) {
-                    if (t.substring(0, 1).equals(a)) {
-                        group.add(new CardItem(backgroundColor, t));
-                    }
-                }
-                mAdapter.add(group);
+        java.util.LinkedHashMap<String, List<String>> byLetter = new java.util.LinkedHashMap<>();
+        for (String name : names) {
+            String letter = name.substring(0, 1).toUpperCase();
+            List<String> list = byLetter.get(letter);
+            if (list == null) {
+                list = new ArrayList<>();
+                byLetter.put(letter, list);
             }
-        } else {
-            //Run through for authors tab
-            for (String a : alphaAuthorSet) {
-                String subtitle = "";
-                int count = -1;
-                for (String b : authorSet) {
-                    if (b.substring(0, 1).equals(a)) {
-                        if (count < 0) {
-                            subtitle +=b;
-                        }
-                        count++;
-                    }
-                }
-                subtitle+=" and ("+count+") more";
-                ExpandableHeaderItem headerItem = new ExpandableHeaderItem(a, subtitle);
-                ExpandableGroup group = new ExpandableGroup(headerItem);
-                for (String t : authorSet) {
-                    if (t.substring(0, 1).equals(a)) {
-                        group.add(new CardItem(backgroundColor, t));
-                    }
-                }
-                mAdapter.add(group);
-            }
+            list.add(name);
         }
 
+        int colorIndex = 0;
+        for (java.util.Map.Entry<String, List<String>> entry : byLetter.entrySet()) {
+            List<String> list = entry.getValue();
+            String subtitle = list.get(0);
+            if (list.size() > 1) {
+                subtitle += " and " + (list.size() - 1) + " more";
+            }
+            ExpandableGroup group = new ExpandableGroup(
+                    new ExpandableHeaderItem(entry.getKey(), subtitle, colorIndex));
+            group.add(new ChipsItem(list, colorIndex));
+            mAdapter.add(group);
+            mGroupsByLetter.put(entry.getKey(), group);
+            colorIndex++;
+        }
+        mRail.setLetters(new ArrayList<>(byLetter.keySet()));
+        mCountLabel = names.size() + (authors ? " authors" : " topics");
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).updateSubtitle();
+        }
 
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mRecyclerView.setAdapter(mAdapter);
@@ -233,6 +229,10 @@ public class MainActivityFragment extends Fragment {
     }
 
 
+
+    public String getCountLabel() {
+        return mCountLabel;
+    }
 
     public void scrollToTop() {
         mRecyclerView.smoothScrollToPosition(0);
