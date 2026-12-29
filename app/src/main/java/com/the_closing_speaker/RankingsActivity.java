@@ -73,7 +73,7 @@ public class RankingsActivity extends AppCompatActivity {
             }
         });
 
-        LikesRepository.get().loadStats(new LikesRepository.Callback<LikesRepository.Stats>() {
+        LikesRepository.get().loadStats(this, new LikesRepository.Callback<LikesRepository.Stats>() {
             @Override
             public void onResult(LikesRepository.Stats stats) {
                 mStats = stats;

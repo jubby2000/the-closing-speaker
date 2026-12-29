@@ -166,7 +166,7 @@ public class HeartCardItem extends BindableItem<ItemHeartCardBinding> {
     }
 
     private void subtractFromCount(ItemHeartCardBinding binding) {
-        favoriteCount = String.valueOf(Integer.parseInt(favoriteCount) - 1);
+        favoriteCount = String.valueOf(Math.max(0, Integer.parseInt(favoriteCount) - 1));
         binding.favoriteCounter.setText(favoriteCount);
         isFavorite = false;
     }
