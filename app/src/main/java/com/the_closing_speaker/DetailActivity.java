@@ -74,6 +74,16 @@ public class DetailActivity extends AppCompatActivity implements DetailActivityF
         final int[] shortLabels = {R.string.sort_default_short, R.string.sort_most_liked_short,
                 R.string.sort_trending_short};
         final int[] longLabels = {R.string.sort_default, R.string.sort_most_liked, R.string.sort_trending};
+        // When the bar collapses, the sort button sits in the toolbar row. Keep the small title
+        // clear of it, so a long name ends in "…" before the button.
+        final androidx.appcompat.widget.Toolbar bar = (androidx.appcompat.widget.Toolbar) findViewById(R.id.detail_toolbar);
+        sortButton.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int gap = Math.round(8 * getResources().getDisplayMetrics().density);
+            int end = (bar.getWidth() - v.getLeft()) + gap;
+            if (end > 0 && bar.getTitleMarginEnd() != end) {
+                bar.setTitleMarginEnd(end);
+            }
+        });
         sortButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

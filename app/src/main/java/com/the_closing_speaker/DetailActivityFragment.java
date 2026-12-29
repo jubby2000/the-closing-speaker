@@ -178,7 +178,7 @@ public class DetailActivityFragment extends Fragment {
             @Override
             public void onResult(Set<Long> likes) {
                 mLikes = likes;
-                LikesRepository.get().loadStats(new LikesRepository.Callback<LikesRepository.Stats>() {
+                LikesRepository.get().loadStats(getContext(), new LikesRepository.Callback<LikesRepository.Stats>() {
                     @Override
                     public void onResult(LikesRepository.Stats stats) {
                         mStats = stats;

@@ -1,6 +1,7 @@
 package com.the_closing_speaker;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
@@ -10,6 +11,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.Timestamp;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -82,20 +84,86 @@ public class LikesRepository {
                 });
     }
 
-    /** Loads stats/current. On any failure the callback gets empty maps. */
-    public void loadStats(final Callback<Stats> callback) {
+    /**
+     * Loads stats/current and adds this phone's own likes and unlikes that the snapshot does not
+     * include yet. The snapshot is only rebuilt every few hours, so without this a new like would
+     * not show in the count, and removing it could show -1. On any failure the callback gets
+     * empty maps plus those pending changes.
+     */
+    public void loadStats(final Context context, final Callback<Stats> callback) {
+        final Context app = context.getApplicationContext();
         db.document("stats/current").get().addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
             @Override
             public void onComplete(Task<DocumentSnapshot> task) {
                 Stats stats = new Stats();
+                long builtAt = 0;
                 if (task.isSuccessful() && task.getResult() != null && task.getResult().exists()) {
                     DocumentSnapshot doc = task.getResult();
                     readCounts(doc.get("likes"), stats.likes);
                     readCounts(doc.get("trending"), stats.trending);
+                    Timestamp updated = doc.getTimestamp("updatedAt");
+                    if (updated != null) {
+                        builtAt = updated.toDate().getTime();
+                    }
                 }
+                applyPending(app, builtAt, stats);
                 callback.onResult(stats);
             }
         });
+    }
+
+    // Pending changes: quote id -> "delta:timeMillis", where delta is +1 (liked) or -1 (unliked).
+    private static final String PENDING = "pending_likes";
+    // Allow for the delay between a like and the server counting it, and for clock drift.
+    private static final long MARGIN_MS = 5 * 60 * 1000;
+
+    private static SharedPreferences pending(Context context) {
+        return context.getSharedPreferences(PENDING, Context.MODE_PRIVATE);
+    }
+
+    private static void recordPending(Context context, long quoteId, boolean liked) {
+        SharedPreferences prefs = pending(context);
+        String key = String.valueOf(quoteId);
+        String old = prefs.getString(key, null);
+        int delta = liked ? 1 : -1;
+        if (old != null && Integer.parseInt(old.split(":")[0]) == -delta) {
+            // A like then an unlike (or the reverse) before the snapshot caught up cancel out.
+            prefs.edit().remove(key).apply();
+        } else {
+            prefs.edit().putString(key, delta + ":" + System.currentTimeMillis()).apply();
+        }
+    }
+
+    private static void applyPending(Context context, long builtAt, Stats stats) {
+        SharedPreferences prefs = pending(context);
+        SharedPreferences.Editor edit = prefs.edit();
+        for (Map.Entry<String, ?> e : prefs.getAll().entrySet()) {
+            Long id = parseId(e.getKey());
+            String[] parts = String.valueOf(e.getValue()).split(":");
+            if (id == null || parts.length != 2) {
+                edit.remove(e.getKey());
+                continue;
+            }
+            int delta = Integer.parseInt(parts[0]);
+            long at = Long.parseLong(parts[1]);
+            if (builtAt > at + MARGIN_MS) {
+                // The snapshot already counts this change.
+                edit.remove(e.getKey());
+                continue;
+            }
+            adjust(stats.likes, id, delta);
+            adjust(stats.trending, id, delta);
+        }
+        edit.apply();
+    }
+
+    private static void adjust(Map<Long, Long> counts, long id, int delta) {
+        long n = Math.max(0, (counts.containsKey(id) ? counts.get(id) : 0) + delta);
+        if (n == 0) {
+            counts.remove(id);
+        } else {
+            counts.put(id, n);
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -125,6 +193,7 @@ public class LikesRepository {
         if (uid == null) {
             return;
         }
+        recordPending(app, quoteId, liked);
         if (liked) {
             Map<String, Object> data = new HashMap<>();
             data.put("createdAt", FieldValue.serverTimestamp());
