@@ -163,7 +163,8 @@ public class MainActivityFragment extends Fragment {
             list.add(name);
         }
 
-        int colorIndex = 0;
+        int index = 0;
+        int count = byLetter.size();
         for (java.util.Map.Entry<String, List<String>> entry : byLetter.entrySet()) {
             List<String> list = entry.getValue();
             String subtitle = list.get(0);
@@ -171,10 +172,10 @@ public class MainActivityFragment extends Fragment {
                 subtitle += " and " + (list.size() - 1) + " more";
             }
             ExpandableGroup group = new ExpandableGroup(
-                    new ExpandableHeaderItem(entry.getKey(), subtitle, colorIndex));
-            group.add(new ChipsItem(list, colorIndex));
+                    new ExpandableHeaderItem(entry.getKey(), subtitle, index, count));
+            group.add(new ChipsItem(list, index == count - 1));
             mAdapter.add(group);
-            colorIndex++;
+            index++;
         }
 
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));

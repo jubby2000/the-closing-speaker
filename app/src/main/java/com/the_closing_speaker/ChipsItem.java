@@ -18,11 +18,11 @@ import java.util.List;
 public class ChipsItem extends BindableItem<ItemChipsBinding> {
 
     private final List<String> names;
-    private final int colorIndex;
+    private final boolean last;
 
-    public ChipsItem(List<String> names, int colorIndex) {
+    public ChipsItem(List<String> names, boolean last) {
         this.names = names;
-        this.colorIndex = colorIndex;
+        this.last = last;
     }
 
     @Override
@@ -32,7 +32,12 @@ public class ChipsItem extends BindableItem<ItemChipsBinding> {
 
     @Override
     public void bind(@NonNull ItemChipsBinding binding, int position) {
-        binding.chipsCard.setBackground(CardColors.background(binding.chipsCard, colorIndex, CardColors.BOTTOM, true));
+        binding.chipsCard.setBackground(CardColors.background(binding.chipsCard, 0, 1, CardColors.BOTTOM, true));
+        // An open row keeps a wider gap below it, so it stands apart from the next row.
+        View root = binding.getRoot();
+        float density = root.getResources().getDisplayMetrics().density;
+        root.setPadding(root.getPaddingStart(), 0, root.getPaddingEnd(),
+                Math.round((last ? 8 : CardColors.OPEN_GAP_DP - CardColors.GAP_DP) * density));
         int onColor = CardColors.onFill(binding.chipsCard, true);
         ColorStateList chipBackground = ColorStateList.valueOf(
                 Color.argb(40, Color.red(onColor), Color.green(onColor), Color.blue(onColor)));

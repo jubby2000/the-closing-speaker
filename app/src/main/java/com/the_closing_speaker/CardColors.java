@@ -68,31 +68,35 @@ public final class CardColors {
     public static final int TOP = 1;
     public static final int BOTTOM = 2;
 
+    /** Space between rows in a segmented list. */
+    public static final int GAP_DP = 2;
+    /** Space around an open row, so it stands apart from the group. */
+    public static final int OPEN_GAP_DP = 8;
+
+    private static final int OUTER_DP = 20;
+    private static final int INNER_DP = 4;
+
     /**
-     * A rounded card. TOP and BOTTOM draw half of a card that is split in two list items.
-     * The corners alternate between large and small from one card to the next.
+     * A row in an M3 Expressive segmented list. The first row has large top corners, the last row
+     * has large bottom corners, and rows in between have small corners. An open row is fully
+     * rounded. TOP and BOTTOM draw the two halves of an open row (its header and its chips).
      */
-    public static GradientDrawable background(View view, int shapeIndex, int part, boolean expanded) {
-        Context context = view.getContext();
-        float density = context.getResources().getDisplayMetrics().density;
-        float big = 36 * density;
-        float small = 12 * density;
-        boolean even = shapeIndex % 2 == 0;
-        float topLeft = even ? big : small;
-        float topRight = even ? small : big;
-        float bottomRight = even ? big : small;
-        float bottomLeft = even ? small : big;
-        if (part == TOP) {
-            bottomRight = 0;
-            bottomLeft = 0;
-        } else if (part == BOTTOM) {
-            topLeft = 0;
-            topRight = 0;
+    public static GradientDrawable background(View view, int index, int count, int part, boolean expanded) {
+        float density = view.getContext().getResources().getDisplayMetrics().density;
+        float outer = OUTER_DP * density;
+        float inner = INNER_DP * density;
+        float top;
+        float bottom;
+        if (expanded) {
+            top = part == BOTTOM ? 0 : outer;
+            bottom = part == TOP ? 0 : outer;
+        } else {
+            top = index == 0 ? outer : inner;
+            bottom = index == count - 1 ? outer : inner;
         }
         GradientDrawable drawable = new GradientDrawable();
         drawable.setColor(fill(view, expanded));
-        drawable.setCornerRadii(new float[]{topLeft, topLeft, topRight, topRight,
-                bottomRight, bottomRight, bottomLeft, bottomLeft});
+        drawable.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
         return drawable;
     }
 

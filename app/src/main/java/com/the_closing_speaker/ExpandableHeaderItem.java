@@ -16,17 +16,27 @@ public class ExpandableHeaderItem extends HeaderItem implements ExpandableItem {
 
     private ExpandableGroup expandableGroup;
 
-    private final int colorIndex;
+    private final int index;
+    private final int count;
 
-    public ExpandableHeaderItem(String titleStringResId, String subtitleResId, int colorIndex) {
+    /** index and count place the row in its segmented list, which sets its corner shape. */
+    public ExpandableHeaderItem(String titleStringResId, String subtitleResId, int index, int count) {
         super(titleStringResId, subtitleResId);
-        this.colorIndex = colorIndex;
+        this.index = index;
+        this.count = count;
     }
 
     private void paint(ItemHeaderBinding binding) {
         boolean expanded = expandableGroup.isExpanded();
-        binding.headerItem.setBackground(CardColors.background(binding.headerItem, colorIndex,
+        binding.headerItem.setBackground(CardColors.background(binding.headerItem, index, count,
                 expanded ? CardColors.TOP : CardColors.WHOLE, expanded));
+        float density = binding.getRoot().getResources().getDisplayMetrics().density;
+        int gap = expanded && index > 0 ? CardColors.OPEN_GAP_DP : CardColors.GAP_DP;
+        int top = index == 0 ? 8 : gap;
+        int bottom = expanded || index < count - 1 ? 0 : 8;
+        View root = binding.getRoot();
+        root.setPadding(root.getPaddingStart(), Math.round(top * density),
+                root.getPaddingEnd(), Math.round(bottom * density));
         int onColor = CardColors.onFill(binding.headerItem, expanded);
         binding.title.setTextColor(onColor);
         binding.subtitle.setTextColor(onColor);
