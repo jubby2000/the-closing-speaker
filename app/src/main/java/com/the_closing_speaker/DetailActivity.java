@@ -18,7 +18,7 @@ public class DetailActivity extends AppCompatActivity implements DetailActivityF
 
 
     public static Boolean mIsFavorite;
-    public static int mFavoritePosition;
+    public static int mFavoritePosition = -1;
     // Remove the below line after defining your own ad unit ID.
     //TODO take care of this
     private static final String TOAST_TEXT = "Test ads are being shown. "

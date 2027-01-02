@@ -54,7 +54,7 @@ public class MainActivity extends AppCompatActivity
     private BottomNavigationView mBottomBar;
     public static String PACKAGE_NAME;
     public static Boolean mIsFavorite;
-    public static int mFavoritePosition;
+    public static int mFavoritePosition = -1;
     static boolean calledAlready = false;
     DetailCardViewAdapter mAdapter;
     MainActivityFragment mAuthorFragment;

@@ -103,6 +103,7 @@ public class DetailCardViewAdapter extends RecyclerView.Adapter<CardViewHolder> 
         long id = quotes.get(holder.getAdapterPosition()).id;
         boolean isFavorite = quotes.get(holder.getAdapterPosition()).favorite;
         holder.mCardView.setTag(R.id.databaseId, id);
+        holder.setTransitionNames(id);
         holder.mFavorite.setTag(isFavorite);
         holder.mCardView.setTag(R.id.adapterPosition, position);
 

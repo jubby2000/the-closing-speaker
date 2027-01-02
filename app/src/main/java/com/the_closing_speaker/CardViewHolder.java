@@ -33,6 +33,17 @@ public class CardViewHolder extends RecyclerView.ViewHolder{
     ImageButton mShare;
 
 
+    /**
+     * Gives this card's shared elements names that belong to one quote. With the same names on
+     * every card, Android can't tell which card to fly back to when the quote screen closes.
+     */
+    public void setTransitionNames(long id) {
+        mAuthorView.setTransitionName("author_" + id);
+        mQuoteView.setTransitionName("quote_" + id);
+        mReferenceView.setTransitionName("reference_" + id);
+        mFavorite.setTransitionName("favorite_" + id);
+    }
+
     public CardViewHolder(final View cardView) {
         super(cardView);
 
@@ -64,10 +75,11 @@ public class CardViewHolder extends RecyclerView.ViewHolder{
                 intent.putExtra("id", id);
                 intent.putExtra("favorite", isFavorite);
                 intent.putExtra("position", cardPosition);
-                Pair<View, String> author = Pair.create(itemView.findViewById(R.id.author_view), "author");
-                Pair<View, String> quote = Pair.create((View)mQuoteView, "quote");
-                Pair<View, String> reference = Pair.create((View)mReferenceView, "reference");
-                Pair<View, String> favorite = Pair.create((View) mFavorite, "favorite");
+                Pair<View, String> author = Pair.create((View) mAuthorView, "author_" + id);
+                Pair<View, String> quote = Pair.create((View) mQuoteView, "quote_" + id);
+                Pair<View, String> reference = Pair.create((View) mReferenceView, "reference_" + id);
+                Pair<View, String> favorite = Pair.create((View) mFavorite, "favorite_" + id);
+                intent.putExtra("transitionSuffix", "_" + id);
 
                 Activity activity = (Activity) v.getContext();
 

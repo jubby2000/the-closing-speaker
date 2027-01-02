@@ -101,6 +101,7 @@ public class FavoritesCardViewAdapter extends RecyclerView.Adapter<CardViewHolde
         holder.mReferenceView.setText(sourceConcat);
         holder.mFavorite.setTag(isFavorite);
         holder.mCardView.setTag(R.id.databaseId, id);
+        holder.setTransitionNames(id);
         holder.mCardView.setTag(R.id.adapterPosition, position);
 
         if (MainActivity.getIsFavorite() != null && MainActivity.getFavoritePosition() != -1) {
