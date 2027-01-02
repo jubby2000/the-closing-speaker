@@ -50,6 +50,8 @@ public class UpdateDataTask extends AsyncTask<Object, Void, Void> {
         String[] args =  (String[]) params[3];
 
         db.update(table, values, position, args);
+        // Tell screens that load quotes (such as Favorites) to reload.
+        mContext.getContentResolver().notifyChange(ExternalDbContract.QuoteEntry.CONTENT_URI, null);
 
 
         return null;

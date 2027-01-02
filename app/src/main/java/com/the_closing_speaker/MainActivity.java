@@ -55,6 +55,8 @@ public class MainActivity extends AppCompatActivity
     public static String PACKAGE_NAME;
     public static Boolean mIsFavorite;
     public static int mFavoritePosition = -1;
+    // Id of the quote liked or unliked on the quote screen, or -1.
+    public static long mFavoriteId = -1;
     static boolean calledAlready = false;
     DetailCardViewAdapter mAdapter;
     MainActivityFragment mAuthorFragment;
@@ -348,6 +350,7 @@ public class MainActivity extends AppCompatActivity
             if(resultCode == Activity.RESULT_OK){
                 int position = data.getIntExtra("position", 0);
                 mFavoritePosition = position;
+                mFavoriteId = data.getLongExtra("id", -1);
                 Log.v(LOG_TAG, String.valueOf(position));
                 boolean isFavorite = data.getBooleanExtra("result", false);
                 mIsFavorite = isFavorite;
@@ -355,6 +358,7 @@ public class MainActivity extends AppCompatActivity
             } else if (resultCode == Activity.RESULT_CANCELED) {
                 mIsFavorite = null;
                 mFavoritePosition = -1;
+                mFavoriteId = -1;
             }
         }
     }

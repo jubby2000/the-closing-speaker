@@ -72,7 +72,8 @@ public class CardViewHolder extends RecyclerView.ViewHolder{
                 intent.putExtra("author", mAuthorView.getText());
                 intent.putExtra("quote", mQuoteView.getText());
                 intent.putExtra("reference", mReferenceView.getText());
-                intent.putExtra("id", id);
+                // The quote screen reads the quote id from "key", as a string.
+                intent.putExtra("key", String.valueOf(id));
                 intent.putExtra("favorite", isFavorite);
                 intent.putExtra("position", cardPosition);
                 Pair<View, String> author = Pair.create((View) mAuthorView, "author_" + id);

@@ -51,6 +51,7 @@
 
     <string name="empty_favorites_list">Oops, you don\'t have any favorite quotes.</string>
     <string name="empty_favorites_list_try_random">Take me to a random topic</string>
+    <string name="undo">Undo</string>
     <string name="removed_from_favorites_snackbar">Removed from favorites</string>
     <string name="added_to_favorites_snackbar">Added to favorites</string>
     <string name="title_activity_settings">Settings</string>
