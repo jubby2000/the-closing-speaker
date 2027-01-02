@@ -182,6 +182,22 @@ public class AboutActivity extends AppCompatActivity implements LoaderManager.Lo
 
     public void onDeleteClick(final View v) {
         if(v.getId() == R.id.delete_account_button) {
+            // Remove the saved favorites first, so none are left behind, then the account.
+            LikesRepository.get().deleteAllLikes(new LikesRepository.Callback<Boolean>() {
+                @Override
+                public void onResult(Boolean likesGone) {
+                    if (!likesGone) {
+                        Snackbar.make(v, "Unable to delete your account - please try again", Snackbar.LENGTH_LONG).show();
+                        return;
+                    }
+                    deleteUser(v);
+                }
+            });
+        }
+    }
+
+    private void deleteUser(final View v) {
+        {
             FirebaseAuth.getInstance()
                     .getCurrentUser().delete()
                     .addOnCompleteListener(new OnCompleteListener<Void>() {

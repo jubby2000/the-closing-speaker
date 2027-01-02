@@ -205,6 +205,50 @@ public class LikesRepository {
         }
     }
 
+    /**
+     * Deletes every like this user saved, in Firestore. Used before deleting the account, so no
+     * favorites are left behind. Calls back with true when they are all gone.
+     */
+    public void deleteAllLikes(final Callback<Boolean> callback) {
+        String uid = uid();
+        if (uid == null) {
+            callback.onResult(true);
+            return;
+        }
+        final com.google.firebase.firestore.CollectionReference likes =
+                db.collection("users").document(uid).collection("likes");
+        likes.get().addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
+            @Override
+            public void onComplete(Task<QuerySnapshot> task) {
+                if (!task.isSuccessful() || task.getResult() == null) {
+                    callback.onResult(false);
+                    return;
+                }
+                java.util.List<DocumentSnapshot> docs = task.getResult().getDocuments();
+                if (docs.isEmpty()) {
+                    callback.onResult(true);
+                    return;
+                }
+                // A batch holds at most 500 writes.
+                final java.util.List<Task<Void>> commits = new java.util.ArrayList<>();
+                for (int i = 0; i < docs.size(); i += 400) {
+                    com.google.firebase.firestore.WriteBatch batch = db.batch();
+                    for (DocumentSnapshot doc : docs.subList(i, Math.min(i + 400, docs.size()))) {
+                        batch.delete(doc.getReference());
+                    }
+                    commits.add(batch.commit());
+                }
+                com.google.android.gms.tasks.Tasks.whenAllSuccess(commits)
+                        .addOnCompleteListener(new OnCompleteListener<java.util.List<Object>>() {
+                            @Override
+                            public void onComplete(Task<java.util.List<Object>> all) {
+                                callback.onResult(all.isSuccessful());
+                            }
+                        });
+            }
+        });
+    }
+
     private static Long parseId(String s) {
         try {
             return Long.parseLong(s);
