@@ -136,21 +136,9 @@ public class FavoritesCardViewAdapter extends RecyclerView.Adapter<CardViewHolde
                             .setColorFilter(ContextCompat.getColor(v.getContext(),
                                     R.color.gray), PorterDuff.Mode.SRC_ATOP);
 
-                    values.put(ExternalDbContract.QuoteEntry.FAVORITE, "false");
-
-                    //Update data using AsyncTask and ContentProvider
-                    UpdateDataTask updateTask =
-                        new UpdateDataTask(mContext);
-                    updateTask.execute(ExternalDbContract.QuoteEntry.TABLE_NAME, values, "_id="
-                        + quotes.get(holder.getAdapterPosition()).id, null);
-
-                    Snackbar snackbar = Snackbar.make(v,
-                            v.getContext().getString(R.string.removed_from_favorites_snackbar),
-                            Snackbar.LENGTH_SHORT);
-                    snackbar.show();
-
-                    quotes.get(holder.getAdapterPosition()).favorite = false;
-                    removeItem(holder.getAdapterPosition());
+                    // Saves the change on this phone and in the cloud, then offers Undo.
+                    removeWithUndo(v.getContext(), FavoritesFragment.mRecyclerView,
+                            holder.getAdapterPosition(), true);
 
                 if (getItemCount() == 0) {
                     FavoritesFragment.setEmptyView();
@@ -160,6 +148,66 @@ public class FavoritesCardViewAdapter extends RecyclerView.Adapter<CardViewHolde
 //                }
             }
         });
+    }
+
+    /**
+     * Removes a quote from the Favorites list and shows a Snackbar with Undo, which puts it back
+     * everywhere. With saveRemoval the removal is also saved on this phone and in the cloud; pass
+     * false when something else already saved it.
+     */
+    public void removeWithUndo(final Context context, View anchor, final int position,
+                               boolean saveRemoval) {
+        if (position < 0 || position >= getItemCount()) return;
+        final Quote removed = quotes.get(position);
+        removed.favorite = false;
+        if (saveRemoval) {
+            setFavorite(context, removed.id, false);
+        }
+        removeItem(position);
+
+        Snackbar.make(anchor, R.string.removed_from_favorites_snackbar, Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo, new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        removed.favorite = true;
+                        setFavorite(context, removed.id, true);
+                        int at = Math.min(position, quotes.size());
+                        quotes.add(at, removed);
+                        notifyItemInserted(at);
+                        FavoritesFragment.setListView();
+                    }
+                })
+                .show();
+    }
+
+    /**
+     * For an unlike already saved elsewhere (the quote screen): removes the card with this id if
+     * it is still shown, and shows the Undo bar either way. Undo likes the quote again, and the
+     * list reloads with it.
+     */
+    public void removeByIdWithUndo(final Context context, View anchor, final long quoteId) {
+        for (int i = 0; i < quotes.size(); i++) {
+            if (quotes.get(i).id == quoteId) {
+                removeWithUndo(context, anchor, i, false);
+                return;
+            }
+        }
+        Snackbar.make(anchor, R.string.removed_from_favorites_snackbar, Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo, new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        setFavorite(context, quoteId, true);
+                    }
+                })
+                .show();
+    }
+
+    private void setFavorite(Context context, long quoteId, boolean favorite) {
+        ContentValues update = new ContentValues();
+        update.put(ExternalDbContract.QuoteEntry.FAVORITE, favorite ? "true" : "false");
+        new UpdateDataTask(context).execute(ExternalDbContract.QuoteEntry.TABLE_NAME, update,
+                "_id=" + quoteId, null);
+        LikesRepository.get().setLike(context, quoteId, favorite);
     }
 
     public void addItem(int position) {

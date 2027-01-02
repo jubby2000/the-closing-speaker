@@ -40,9 +40,16 @@ public class QuoteStore {
     }
 
     private final ExternalDbOpenHelper helper;
+    private final Context app;
 
     public QuoteStore(Context context) {
-        helper = new ExternalDbOpenHelper(context.getApplicationContext());
+        app = context.getApplicationContext();
+        helper = new ExternalDbOpenHelper(app);
+    }
+
+    /** Tells screens that load quotes (such as Favorites) to reload. */
+    private void notifyQuotesChanged() {
+        app.getContentResolver().notifyChange(ExternalDbContract.QuoteEntry.CONTENT_URI, null);
     }
 
     private SQLiteDatabase db() {
@@ -268,12 +275,14 @@ public class QuoteStore {
         } finally {
             d.endTransaction();
         }
+        notifyQuotesChanged();
     }
 
     public void setFavorite(long id, boolean favorite) {
         ContentValues values = new ContentValues();
         values.put(ExternalDbContract.QuoteEntry.FAVORITE, favorite ? "true" : "false");
         db().update("quotes", values, "_id = ?", new String[]{String.valueOf(id)});
+        notifyQuotesChanged();
     }
 
     public static final int BY_AUTHOR = 0;

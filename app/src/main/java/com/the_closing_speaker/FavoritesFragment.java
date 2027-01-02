@@ -190,6 +190,13 @@ public class FavoritesFragment extends Fragment implements LoaderManager.LoaderC
             for (Quote q : quotes) {
                 ids.add(q.id);
             }
+            // Compare with the cards on screen now, which already reflect an unlike or Undo.
+            if (mAdapter != null) {
+                shownIds = new java.util.ArrayList<>();
+                for (Quote q : mAdapter.quotes) {
+                    shownIds.add(q.id);
+                }
+            }
             if (mAdapter != null && ids.equals(shownIds) && mRecyclerView.getAdapter() == mAdapter) {
                 mProgressBar.setVisibility(View.GONE);
                 return;
@@ -199,6 +206,7 @@ public class FavoritesFragment extends Fragment implements LoaderManager.LoaderC
             if (mAdapter.getItemCount() != 0 && mAdapter != null) {
                 mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
                 mRecyclerView.setAdapter(mAdapter);
+                setListView();
             } else {
                 setEmptyView();
 
@@ -232,23 +240,18 @@ public class FavoritesFragment extends Fragment implements LoaderManager.LoaderC
                 Fragment favoritesFrag = new FavoritesFragment();
                 getFragmentManager().beginTransaction().replace(R.id.fragment_container, favoritesFrag).commit();
             }
-            if (MainActivity.getFavoritePosition() != -1) {
-                mAdapter.notifyItemChanged(MainActivity.getFavoritePosition());
-                if (MainActivity.getIsFavorite() != null) {
-                    if (!MainActivity.getIsFavorite()) {
-                        mAdapter.removeItem(MainActivity.getFavoritePosition());
-                        Snackbar.make(mRecyclerView,
-                                getString(R.string.removed_from_favorites_snackbar),
-                                Snackbar.LENGTH_SHORT)
-                                .show();
-                        if (mAdapter.getItemCount() == 0) {
-                            setEmptyView();
-                        }
-                        MainActivity.setIsFavorite(null);
-                        MainActivity.setFavoritePosition(-1);
-                    }
+            if (mAdapter != null && MainActivity.getIsFavorite() != null
+                    && !MainActivity.getIsFavorite() && MainActivity.mFavoriteId != -1) {
+                // The quote screen already saved the unlike. Find the card by id, since the
+                // list may have reloaded already, and offer Undo for it.
+                mAdapter.removeByIdWithUndo(getContext(), mRecyclerView, MainActivity.mFavoriteId);
+                if (mAdapter.getItemCount() == 0) {
+                    setEmptyView();
                 }
             }
+            MainActivity.setIsFavorite(null);
+            MainActivity.setFavoritePosition(-1);
+            MainActivity.mFavoriteId = -1;
 
 
         }
@@ -289,6 +292,11 @@ public class FavoritesFragment extends Fragment implements LoaderManager.LoaderC
     public static void setEmptyView() {
         mRecyclerView.setVisibility(View.GONE);
         emptyLayout.setVisibility(View.VISIBLE);
+    }
+
+    public static void setListView() {
+        mRecyclerView.setVisibility(View.VISIBLE);
+        emptyLayout.setVisibility(View.GONE);
     }
 
     public void setNonEmptyView() {

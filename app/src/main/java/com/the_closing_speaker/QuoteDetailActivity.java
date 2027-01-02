@@ -148,6 +148,7 @@ public class QuoteDetailActivity extends AppCompatActivity {
                     Intent returnIntent = new Intent();
                     returnIntent.putExtra("result", isFavorite);
                     returnIntent.putExtra("position", position);
+                    returnIntent.putExtra("id", quoteId(key));
                     setResult(Activity.RESULT_OK, returnIntent);
                 } else {
                     values.put(ExternalDbContract.QuoteEntry.FAVORITE, "false");
@@ -156,6 +157,7 @@ public class QuoteDetailActivity extends AppCompatActivity {
                     Intent returnIntent = new Intent();
                     returnIntent.putExtra("result", isFavorite);
                     returnIntent.putExtra("position", position);
+                    returnIntent.putExtra("id", quoteId(key));
                     setResult(Activity.RESULT_OK, returnIntent);
                 }
 
@@ -178,6 +180,14 @@ public class QuoteDetailActivity extends AppCompatActivity {
 
     }
 
+
+    private static long quoteId(String key) {
+        try {
+            return Long.parseLong(key);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
 
     private void showFavoriteIcon(ImageButton button, boolean favorite) {
         int color = favorite
