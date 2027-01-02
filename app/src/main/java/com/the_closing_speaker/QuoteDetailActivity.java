@@ -35,6 +35,7 @@ public class QuoteDetailActivity extends AppCompatActivity {
         return intent;
     }
     boolean isFavorite;
+    boolean startedAsFavorite;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,6 +66,20 @@ public class QuoteDetailActivity extends AppCompatActivity {
             });
         }
 
+        // Close with the shared-element animation running backwards.
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                // If the quote was unliked here, its card leaves the Favorites list, so there is
+                // nothing to shrink back into. Use the plain fade instead.
+                if (startedAsFavorite && !isFavorite) {
+                    finish();
+                } else {
+                    finishAfterTransition();
+                }
+            }
+        });
+
         final Context context = this;
         EdgeToEdge.pad(findViewById(R.id.quote_detail_root));
         String author = getIntent().getStringExtra("author");
@@ -73,6 +88,7 @@ public class QuoteDetailActivity extends AppCompatActivity {
         final int position = getIntent().getIntExtra("position", 0);
         final String key = getIntent().getStringExtra("key");
         isFavorite = getIntent().getBooleanExtra("favorite", false);
+        startedAsFavorite = isFavorite;
         Log.v(LOG_TAG, String.valueOf(key));
 
         final TextView authorText = (TextView) findViewById(R.id.detail_author_view);
@@ -85,6 +101,15 @@ public class QuoteDetailActivity extends AppCompatActivity {
 
         ImageButton copyButton = (ImageButton) findViewById(R.id.detail_copy_button);
         ImageButton shareButton = (ImageButton) findViewById(R.id.detail_share_button);
+
+        // A card can pass names that belong to its quote, so the screen returns to that card.
+        String suffix = getIntent().getStringExtra("transitionSuffix");
+        if (suffix != null) {
+            authorText.setTransitionName("author" + suffix);
+            quoteText.setTransitionName("quote" + suffix);
+            referenceText.setTransitionName("reference" + suffix);
+            favoriteButton.setTransitionName("favorite" + suffix);
+        }
 
         authorText.setText(author);
         quoteText.setText(quote);

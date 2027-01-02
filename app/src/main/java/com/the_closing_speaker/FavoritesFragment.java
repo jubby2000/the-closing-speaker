@@ -34,6 +34,7 @@ public class FavoritesFragment extends Fragment implements LoaderManager.LoaderC
     private static final int LOADER = 0;
     int counter = 0;
     FavoritesCardViewAdapter mAdapter;
+    java.util.ArrayList<Long> shownIds;
     ArrayList<Quote> quotes;
     static RecyclerView mRecyclerView;
     static LinearLayout emptyLayout;
@@ -182,6 +183,18 @@ public class FavoritesFragment extends Fragment implements LoaderManager.LoaderC
 
                 } while (quoteCursor.moveToNext());
             }
+            // The loader hands over its data again every time the screen comes back. If nothing
+            // changed, keep the cards already on screen, so a returning screen transition can
+            // still find the card it left from.
+            java.util.ArrayList<Long> ids = new java.util.ArrayList<>();
+            for (Quote q : quotes) {
+                ids.add(q.id);
+            }
+            if (mAdapter != null && ids.equals(shownIds) && mRecyclerView.getAdapter() == mAdapter) {
+                mProgressBar.setVisibility(View.GONE);
+                return;
+            }
+            shownIds = ids;
             mAdapter = new FavoritesCardViewAdapter(this.getContext(), quotes);
             if (mAdapter.getItemCount() != 0 && mAdapter != null) {
                 mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
